@@ -1,376 +1,479 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { cleanZoneName, useEvac } from '../App';
-
-function ShelterAutocomplete({ valueLabel, options, alwaysOptions, onSelect }) {
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (q.length < 2) return [...alwaysOptions, ...options].slice(0, 8);
-    const out = [...alwaysOptions];
-    for (const opt of options) {
-      if (opt.label.toLowerCase().includes(q)) {
-        out.push(opt);
-        if (out.length >= 8) break;
-      }
-    }
-    return out.slice(0, 8);
-  }, [query, options, alwaysOptions]);
-
-  const handleKeyDown = (e) => {
-    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
-      setOpen(true);
-      return;
-    }
-    if (!matches.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActiveIdx((i) => (i + 1) % matches.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveIdx((i) => (i - 1 + matches.length) % matches.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const picked = matches[activeIdx] || matches[0];
-      if (picked) {
-        onSelect(picked);
-        setQuery(picked.label);
-        setOpen(false);
-      }
-    } else if (e.key === 'Escape') {
-      setOpen(false);
-    }
-  };
-
-  return (
-    <div className="relative flex-1">
-      <input
-        type="text"
-        value={open ? query : valueLabel}
-        onFocus={() => {
-          setQuery('');
-          setActiveIdx(0);
-          setOpen(true);
-        }}
-        onBlur={() => setTimeout(() => setOpen(false), 160)}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setActiveIdx(0);
-          setOpen(true);
-        }}
-        onKeyDown={handleKeyDown}
-        placeholder="Destination: Search shelters…"
-        className="min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-100 placeholder-slate-400 outline-none focus:border-[#1A73E8]"
-      />
-      {open && (
-        <div className="map-scroll absolute top-full right-0 left-0 z-50 mt-1 max-h-52 rounded-xl border border-slate-700 bg-slate-900/98 shadow-xl">
-          {matches.map((m, idx) => (
-            <button
-              key={m.value}
-              type="button"
-              onMouseDown={() => {
-                onSelect(m);
-                setQuery(m.label);
-                setOpen(false);
-              }}
-              className={`flex min-h-[40px] w-full items-center justify-between px-3 text-left text-xs transition ${
-                idx === activeIdx ? 'bg-[#1A73E8] text-white' : 'text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              <span className="truncate font-medium">{m.label}</span>
-              {m.meta && (
-                <span
-                  className={`ml-2 shrink-0 text-[10px] ${
-                    idx === activeIdx ? 'text-blue-100' : 'text-slate-400'
-                  }`}
-                >
-                  {m.meta}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+import LocationCombobox from './LocationCombobox';
 
 export default function Toolbar() {
   const {
     state,
     dispatch,
     requestLiveGps,
+    switchToSimulatedGps,
     triggerBridges,
     triggerEvacuateMe,
+    runExamDemo,
     selectPreset,
+    handleReset,
     nextHour,
     addToast,
   } = useEvac();
-  const [minsAgo, setMinsAgo] = useState(0);
+
+  const isDark = state.theme === 'dark';
   const isCommand = state.uiMode === 'command';
+  const sec = state.activeSection;
 
-  useEffect(() => {
-    const update = () => {
-      setMinsAgo(Math.max(0, Math.floor((Date.now() - state.lastAdvisoryAt) / 60000)));
-    };
-    update();
-    const id = setInterval(update, 15000);
-    return () => clearInterval(id);
-  }, [state.lastAdvisoryAt]);
+  const userAirlift = Boolean(state.fromZone && state.plan?.airlift?.includes(state.fromZone));
+  const userRoute =
+    state.fromZone && state.plan?.routes
+      ? state.plan.routes.find((r) => r.from === state.fromZone) || null
+      : null;
 
-  const shelterOptions = useMemo(() => {
+  const shellCls = isDark
+    ? 'border-[#30363d] bg-[#161b22]/96 text-[#e6edf3]'
+    : 'border-[#d0d7de] bg-white/97 text-[#1f2328]';
+  const rowCls = isDark
+    ? 'border-[#30363d] bg-[#0d1117]/65 text-[#e6edf3]'
+    : 'border-[#d0d7de] bg-[#f6f8fa] text-[#1f2328]';
+  const mutedCls = isDark ? 'text-[#8b949e]' : 'text-[#57606a]';
+  const btnSecondaryCls = isDark
+    ? 'border-[#30363d] bg-[#1f2630] text-[#c9d1d9] hover:bg-[#30363d]'
+    : 'border-[#d0d7de] bg-white text-[#24292f] hover:bg-[#f3f4f6]';
+  const btnGhostCls = isDark
+    ? 'border-transparent text-[#8b949e] hover:bg-[#1f2630] hover:text-[#e6edf3]'
+    : 'border-transparent text-[#57606a] hover:bg-[#f3f4f6] hover:text-[#1f2328]';
+
+  const namedOptions = useMemo(() => {
     const seen = new Set();
     const list = [];
     for (const z of state.zones) {
-      if (!z.is_shelter) continue;
+      if (!z.lat || !z.lng || z.name.startsWith('node_')) continue;
       const lbl = cleanZoneName(z.name);
       if (!lbl || seen.has(lbl.toLowerCase())) continue;
       seen.add(lbl.toLowerCase());
-      list.push({ value: z.name, label: lbl, meta: `Shelter · ${Math.round(z.elev)}m` });
+      list.push({
+        id: z.id,
+        name: z.name,
+        label: lbl,
+        searchText: `${lbl} ${z.name}`.toLowerCase(),
+        lat: z.lat,
+        lng: z.lng,
+        is_shelter: Boolean(z.is_shelter),
+      });
     }
-    return list;
+    return list.sort((a, b) => a.label.localeCompare(b.label));
   }, [state.zones]);
 
-  const autoOption = useMemo(
-    () => [{ value: 'AUTO', label: 'Nearest safe shelter (auto)', meta: 'Optimal' }],
-    []
-  );
-
-  const toLabel =
-    state.toZone === 'AUTO' || !state.toZone
-      ? 'Nearest safe shelter (auto)'
-      : cleanZoneName(state.toZone);
+  const showGpsCard = sec === 'overview' || sec === 'evacuation';
+  const showForecastControls = sec === 'forecast' || (isCommand && sec === 'overview');
+  const showReportControls = sec === 'reports';
+  const showNetworkControls = sec === 'network';
 
   return (
-    <div className="pointer-events-auto rounded-2xl border border-slate-700/80 bg-slate-900/95 p-3 text-slate-100 shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-      {/* Top Row: Brand + Connection Badge + Dual-Mode Toggle */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1A73E8] text-xs font-bold text-white shadow-sm">
-            E
-          </span>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tracking-tight">EvacMaps</span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                  state.online
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-amber-500/20 text-amber-300'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    state.online ? 'bg-emerald-400' : 'bg-amber-400'
+    <div className={`pointer-events-auto rounded-lg border p-2.5 shadow-sm backdrop-blur-md ${shellCls}`}>
+      {/* Origin ("FROM") & Destination ("TO") Controls */}
+      {showGpsCard && (
+        <div className={`mb-2 space-y-2 rounded-md border px-2.5 py-2 ${rowCls}`}>
+          {/* Mode Toggle: NEAREST SAFE SHELTER vs CHOOSE DESTINATION */}
+          <div className={`grid grid-cols-2 gap-1 rounded border p-0.5 ${isDark ? 'border-[#30363d] bg-[#161b22]' : 'border-[#d0d7de] bg-white'}`}>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'SET_DEST_MODE', destMode: 'shelter' })}
+              className={`min-h-[26px] rounded px-1.5 text-[9.5px] font-bold tracking-tight transition ${
+                state.destMode === 'shelter' ? 'bg-emerald-600 text-white' : mutedCls
+              }`}
+            >
+              NEAREST SAFE SHELTER
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'SET_DEST_MODE', destMode: 'custom' })}
+              className={`min-h-[26px] rounded px-1.5 text-[9.5px] font-bold tracking-tight transition ${
+                state.destMode === 'custom' ? 'bg-sky-600 text-white' : mutedCls
+              }`}
+            >
+              CHOOSE DESTINATION
+            </button>
+          </div>
+
+          {/* FROM Field */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase ${isDark ? 'text-teal-300' : 'text-teal-700'}`}>
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-teal-600 text-[9px] font-extrabold text-white">A</span>
+                FROM ({state.gpsMode === 'live' ? 'Live GPS' : 'Sim'})
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Click on the map to place starting pin A"
+                  onClick={() => {
+                    const next = state.pickMode === 'origin' ? null : 'origin';
+                    dispatch({ type: 'SET_PICK_MODE', pickMode: next });
+                    if (next) addToast('Click map to select Starting Point (A)', 'info');
+                  }}
+                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold transition ${
+                    state.pickMode === 'origin'
+                      ? 'border-teal-500 bg-teal-600 text-white'
+                      : btnSecondaryCls
                   }`}
-                />
-                {state.online ? 'Online' : 'Offline'}
-              </span>
+                >
+                  {state.pickMode === 'origin' ? 'Cancel' : 'Pick on map'}
+                </button>
+                <button
+                  type="button"
+                  title="Use browser GPS inside study area"
+                  onClick={requestLiveGps}
+                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold transition ${
+                    state.gpsMode === 'live' ? 'border-emerald-500 bg-emerald-600 text-white' : btnSecondaryCls
+                  }`}
+                >
+                  GPS
+                </button>
+                <button
+                  type="button"
+                  title="Reset to simulated draggable pin"
+                  onClick={switchToSimulatedGps}
+                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold transition ${
+                    state.gpsMode === 'simulated' ? 'border-teal-500 bg-teal-600/20 text-teal-400' : btnSecondaryCls
+                  }`}
+                >
+                  Sim
+                </button>
+              </div>
             </div>
-            <div className="text-[10px] text-slate-400">
-              Advisory updated {minsAgo === 0 ? 'just now' : `${minsAgo} min ago`}
-            </div>
-          </div>
-        </div>
 
-        <div className="inline-flex rounded-xl bg-slate-800 p-0.5">
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'evacuee' })}
-            className={`min-h-[36px] rounded-lg px-2 text-[11px] font-semibold transition ${
-              !isCommand
-                ? 'bg-[#1A73E8] text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Evacuee
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'command' })}
-            className={`min-h-[36px] rounded-lg px-2 text-[11px] font-semibold transition ${
-              isCommand
-                ? 'bg-[#1A73E8] text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Command
-          </button>
-        </div>
-      </div>
-
-      {/* Automatic Start Location Status + Live GPS / Simulated Toggle */}
-      <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-slate-700/70 bg-slate-800/60 px-2.5 py-1.5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
-            <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_#60a5fa]" />
-            <span>You are here</span>
-          </div>
-          <div className="truncate text-[11px] text-slate-300">
-            {state.fromZone ? cleanZoneName(state.fromZone) : 'Locating…'}
-          </div>
-        </div>
-
-        <div className="inline-flex shrink-0 rounded-lg bg-slate-900 p-0.5">
-          <button
-            type="button"
-            onClick={requestLiveGps}
-            className={`min-h-[32px] rounded-md px-2 text-[10px] font-semibold transition ${
-              state.gpsMode === 'live'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Live GPS
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'SET_GPS_MODE', gpsMode: 'simulated' })}
-            className={`min-h-[32px] rounded-md px-2 text-[10px] font-semibold transition ${
-              state.gpsMode === 'simulated'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Simulated
-          </button>
-        </div>
-      </div>
-
-      {/* Evacuee View: Active Flood Banner + Report Flooded Road Toggle */}
-      {!isCommand && (
-        <div className="mb-2 space-y-1.5">
-          <div
-            className={`rounded-xl border px-3 py-1.5 text-[11px] ${
-              state.floods.length > 0
-                ? 'border-blue-500/35 bg-blue-500/10 text-blue-200'
-                : 'border-slate-700/60 bg-slate-800/40 text-slate-400'
-            }`}
-          >
-            {state.floods.length > 0 ? (
-              <span>
-                <strong>Active Flood:</strong> {state.floods.map(cleanZoneName).join(', ')}
-              </span>
-            ) : (
-              <span>No active flood — switch to Command Mode to place flood sources.</span>
+            <LocationCombobox
+              kind="origin"
+              value={state.fromZone}
+              options={namedOptions}
+              placeholder="Search starting location…"
+              isDark={isDark}
+              onSelect={(opt) => {
+                dispatch({ type: 'SET_GPS_MODE', gpsMode: 'simulated' });
+                dispatch({
+                  type: 'SET_USER_POS',
+                  pos: [opt.lat, opt.lng],
+                  nodeName: opt.name,
+                  snapM: 0,
+                });
+              }}
+            />
+            {state.originSnapM > 0 && (
+              <div className={`text-[9.5px] ${mutedCls}`}>
+                Snapped {state.originSnapM.toFixed(1)} m to graph node
+              </div>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              dispatch({ type: 'TOGGLE_REPORT_MODE' });
-              if (!state.reportMode) {
-                addToast('Tap any road on the map to report flooding', 'warn');
-              }
-            }}
-            className={`min-h-[40px] w-full rounded-xl border px-3 text-xs font-semibold transition ${
-              state.reportMode
-                ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800'
-            }`}
-          >
-            {state.reportMode ? '🚧 Tap a road on map to report… (Active)' : '🚧 Report flooded road'}
-          </button>
+          {/* TO Field (only when CHOOSE DESTINATION is active) */}
+          {state.destMode === 'custom' && (
+            <div className="space-y-1 border-t border-slate-500/20 pt-1.5">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase ${isDark ? 'text-sky-300' : 'text-sky-700'}`}>
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-[9px] font-extrabold text-white">B</span>
+                  TO (Destination)
+                </span>
+                <button
+                  type="button"
+                  title="Click on the map to select destination pin B"
+                  onClick={() => {
+                    const next = state.pickMode === 'dest' ? null : 'dest';
+                    dispatch({ type: 'SET_PICK_MODE', pickMode: next });
+                    if (next) addToast('Click map to select Destination (B)', 'info');
+                  }}
+                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold transition ${
+                    state.pickMode === 'dest'
+                      ? 'border-sky-500 bg-sky-600 text-white'
+                      : btnSecondaryCls
+                  }`}
+                >
+                  {state.pickMode === 'dest' ? 'Cancel' : 'Pick on map'}
+                </button>
+              </div>
+              <LocationCombobox
+                kind="dest"
+                value={state.destZone}
+                options={namedOptions}
+                placeholder="Search destination…"
+                isDark={isDark}
+                onSelect={(opt) => {
+                  dispatch({
+                    type: 'SET_DEST_POS',
+                    pos: [opt.lat, opt.lng],
+                    nodeName: opt.name,
+                    snapM: 0,
+                  });
+                  dispatch({
+                    type: 'SET_DEST_INFO',
+                    destInfo: {
+                      is_shelter: Boolean(opt.is_shelter),
+                      destination_type: opt.is_shelter ? 'safe_shelter' : 'ordinary_destination',
+                    },
+                  });
+                }}
+              />
+              <div className="flex items-center justify-between text-[9.5px]">
+                <span className={state.destInfo?.is_shelter ? 'font-semibold text-emerald-500' : 'text-amber-500'}>
+                  {state.destInfo?.is_shelter
+                    ? 'Designated safe shelter'
+                    : 'Ordinary destination (not a shelter)'}
+                </span>
+                {state.destSnapM > 0 && (
+                  <span className={mutedCls}>snap {state.destSnapM.toFixed(1)} m</span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Optional Destination Shelter Search */}
-      <ShelterAutocomplete
-        valueLabel={toLabel}
-        options={shelterOptions}
-        alwaysOptions={autoOption}
-        onSelect={(opt) => dispatch({ type: 'SET_TO_ZONE', name: opt.value })}
-      />
-
-      {/* Command Mode Simulation Controls + Scenario Presets */}
-      {isCommand && (
-        <div className="mt-2.5 space-y-2 border-t border-slate-800 pt-2.5">
-          {/* Scenario Presets: Light / Heavy / Extreme rainfall */}
-          <div>
-            <div className="mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              Rainfall Presets
+      {/* Destination status summary line */}
+      {showGpsCard && (
+        <div className={`mb-2 text-[10.5px] leading-snug ${mutedCls}`}>
+          {state.destMode === 'custom' && state.destZone ? (
+            <div className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+              <span>Custom destination (drag <strong>DEST</strong> pin to adjust).</span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {['light', 'heavy', 'extreme'].map((p) => (
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+              <span>Nearest reachable safe shelter — automatically selected.</span>
+            </div>
+          )}
+          {state.plan && userAirlift && (
+            <div className="mt-1 font-semibold text-red-500">
+              No safe route reachable — assigned to AIRLIFT
+            </div>
+          )}
+          {state.plan && !userAirlift && userRoute?.to_shelter && (
+            <div className={`mt-1 font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+              Target: {cleanZoneName(userRoute.to_shelter)}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Flood Forecast Controls */}
+      {showForecastControls && (
+        <div className={`mb-2 space-y-2 ${showGpsCard ? `border-t pt-2 ${isDark ? 'border-[#30363d]' : 'border-[#d0d7de]'}` : ''}`}>
+          <div>
+            <div className={`mb-1 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase ${mutedCls}`}>
+              <span>Simulated Sources (1 / 3 / 6)</span>
+              {state.activePreset && (
+                <span className="font-mono text-[9.5px] text-teal-500">
+                  {state.activePreset.split('|')[0]} · {state.timeOffset + state.time <= 0 ? 'NOW' : `+${Math.round(state.timeOffset + state.time)}m`}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[
+                { id: 'light', label: 'Light (1)' },
+                { id: 'heavy', label: 'Heavy (3)' },
+                { id: 'extreme', label: 'Extreme (6)' },
+              ].map((p) => (
                 <button
-                  key={p}
+                  key={p.id}
                   type="button"
-                  onClick={() => selectPreset(p)}
-                  className={`min-h-[38px] rounded-xl border text-xs font-semibold capitalize transition ${
-                    state.activePreset === p
-                      ? 'border-blue-400 bg-blue-600/30 text-blue-200'
-                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  title={`Seed ${p.id === 'light' ? 1 : p.id === 'heavy' ? 3 : 6} lowest-elevation nodes as simulated flood sources (does not alter mm/hr rainfall)`}
+                  onClick={() => selectPreset(p.id)}
+                  className={`min-h-[32px] rounded-md border text-[10.5px] font-semibold transition ${
+                    state.activePreset?.startsWith(`${p.id}|`)
+                      ? isDark
+                        ? 'border-teal-500 bg-teal-500/20 text-teal-200'
+                        : 'border-teal-600 bg-teal-50 text-teal-800'
+                      : btnSecondaryCls
                   }`}
                 >
-                  {p}
+                  {p.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => dispatch({ type: 'SET_MODE', mode: 'flood' })}
-              className={`min-h-[44px] flex-1 rounded-xl border px-2.5 text-xs font-semibold transition ${
-                state.mode === 'flood'
-                  ? 'border-blue-400 bg-blue-500/20 text-blue-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-300'
-              }`}
-            >
-              💧 Flood Source ({state.floods.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => dispatch({ type: 'SET_MODE', mode: 'evac' })}
-              className={`min-h-[44px] flex-1 rounded-xl border px-2.5 text-xs font-semibold transition ${
-                state.mode === 'evac'
-                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-300'
-              }`}
-            >
-              ◎ Extra Evac ({state.evacs.length})
-            </button>
-          </div>
+          {isCommand && (
+            <div className="flex gap-1">
+              <button
+                type="button"
+                title="Click map junctions to toggle flood origin sources"
+                onClick={() => dispatch({ type: 'SET_MODE', mode: 'flood' })}
+                className={`min-h-[32px] flex-1 rounded-md border px-2 text-[11px] font-semibold transition ${
+                  state.mode === 'flood'
+                    ? isDark
+                      ? 'border-red-500/60 bg-red-500/15 text-red-300'
+                      : 'border-red-400 bg-red-50 text-red-700'
+                    : btnSecondaryCls
+                }`}
+              >
+                Flood Source ({state.floods.length})
+              </button>
+              <button
+                type="button"
+                title="Click map junctions to add extra evacuation origins"
+                onClick={() => dispatch({ type: 'SET_MODE', mode: 'evac' })}
+                className={`min-h-[32px] flex-1 rounded-md border px-2 text-[11px] font-semibold transition ${
+                  state.mode === 'evac'
+                    ? isDark
+                      ? 'border-teal-500/60 bg-teal-500/15 text-teal-200'
+                      : 'border-teal-600 bg-teal-50 text-teal-800'
+                    : btnSecondaryCls
+                }`}
+              >
+                Extra Evac ({state.evacs.length})
+              </button>
+            </div>
+          )}
 
-          <div className="flex gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={triggerBridges}
-              className="min-h-[44px] flex-1 rounded-xl border border-amber-500/40 bg-amber-500/10 px-2.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
-            >
-              ⚠ Scan Bridges
-            </button>
-            <button
-              type="button"
+              title="Advance forecast baseline by +60 minutes and reset relative timeline"
               onClick={nextHour}
-              className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-800 px-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+              className={`min-h-[32px] flex-1 rounded-md border px-2.5 text-[11px] font-semibold transition ${btnSecondaryCls}`}
             >
-              Next Hour
+              Next Hour (+60m)
             </button>
             <button
               type="button"
-              onClick={() => dispatch({ type: 'RESET' })}
-              className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-800 px-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+              title="Reset scenario, reports, blocked roads, and timeline"
+              onClick={handleReset}
+              disabled={state.resetting}
+              className={`min-h-[32px] rounded-md border px-2.5 text-[11px] font-medium transition disabled:opacity-50 ${btnGhostCls}`}
             >
-              Reset
+              {state.resetting ? 'Resetting…' : 'Reset'}
             </button>
           </div>
         </div>
       )}
 
-      {/* One Big Primary CTA: Evacuate me */}
-      <button
-        type="button"
-        onClick={triggerEvacuateMe}
-        disabled={state.loading}
-        className="mt-2.5 min-h-[48px] w-full rounded-xl bg-[#1A73E8] px-4 text-sm font-bold text-white shadow-md transition hover:bg-[#1557B0] disabled:opacity-60"
-      >
-        {state.loading ? 'Computing Safe Route…' : 'Evacuate me'}
-      </button>
+      {/* Road Reports Action */}
+      {showReportControls && (
+        <div className="space-y-2">
+          <div className={`text-[11px] leading-snug ${mutedCls}`}>
+            {state.instantClose
+              ? 'Demo Mode: tapping a road flags it immediately for route testing.'
+              : 'Community Mode: requires more than 5 unique reports (6/6) to mark COMMUNITY-REPORTED FLOODED (not officially verified).'}
+          </div>
+          <div
+            className={`grid grid-cols-2 gap-1 rounded-md border p-0.5 ${
+              isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-[#d0d7de] bg-[#f6f8fa]'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                if (!state.instantClose) dispatch({ type: 'TOGGLE_INSTANT_CLOSE' });
+              }}
+              className={`min-h-[30px] rounded px-2 text-[10px] font-semibold transition ${
+                state.instantClose
+                  ? 'bg-amber-600 text-white'
+                  : mutedCls
+              }`}
+            >
+              Instant Close (1 tap)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (state.instantClose) dispatch({ type: 'TOGGLE_INSTANT_CLOSE' });
+              }}
+              className={`min-h-[30px] rounded px-2 text-[10px] font-semibold transition ${
+                !state.instantClose
+                  ? 'bg-teal-600 text-white'
+                  : mutedCls
+              }`}
+            >
+              Consensus (6 unique)
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              dispatch({ type: 'TOGGLE_REPORT_MODE' });
+              if (!state.reportMode) {
+                addToast('Tap near any road (within 60 m) to report flooding', 'warn');
+              }
+            }}
+            className={`min-h-[36px] w-full rounded-md border px-3 text-xs font-semibold transition ${
+              state.reportMode
+                ? isDark
+                  ? 'border-amber-500/70 bg-amber-500/15 text-amber-300'
+                  : 'border-amber-500 bg-amber-50 text-amber-800'
+                : btnSecondaryCls
+            }`}
+          >
+            {state.reportMode ? 'Tap near any road… (Active)' : 'Report Flooded Road'}
+          </button>
+        </div>
+      )}
+
+      {/* Network Analysis Action */}
+      {showNetworkControls && (
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            title="Run Tarjan bridge-finding DFS across the current road graph"
+            onClick={triggerBridges}
+            className={`min-h-[36px] flex-1 rounded-md border px-3 text-xs font-semibold transition ${
+              isDark
+                ? 'border-amber-500/50 bg-amber-500/12 text-amber-300 hover:bg-amber-500/20'
+                : 'border-amber-500 bg-amber-50 text-amber-800 hover:bg-amber-100'
+            }`}
+          >
+            Scan Weak-Link Roads
+          </button>
+          <button
+            type="button"
+            title="Clear bridges and reset scenario"
+            onClick={handleReset}
+            disabled={state.resetting}
+            className={`min-h-[36px] rounded-md border px-2.5 text-xs font-medium transition disabled:opacity-50 ${btnGhostCls}`}
+          >
+            {state.resetting ? '…' : 'Reset'}
+          </button>
+        </div>
+      )}
+
+      {/* Distinct 3-Tier Action Hierarchy: Primary / Secondary / Tertiary */}
+      {showGpsCard && (
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            title="Compute the safest evacuation route to the nearest reachable shelter using predictive A*"
+            onClick={triggerEvacuateMe}
+            disabled={state.loading}
+            className="min-h-[38px] w-full rounded-md bg-teal-600 px-3 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+          >
+            {state.loading ? 'Finding Safest Route…' : 'Find Safest Route'}
+          </button>
+
+          {isCommand && (
+            <div className="flex items-center justify-between gap-1.5">
+              <button
+                type="button"
+                title="Load the predefined Bengaluru examiner presentation scenario (7th Cross Road floods, node_1091 origin)"
+                onClick={runExamDemo}
+                disabled={state.loading || state.resetting || state.mapLoading}
+                className={`min-h-[32px] flex-1 rounded-md border px-2.5 text-[11px] font-semibold transition disabled:opacity-50 ${
+                  isDark
+                    ? 'border-amber-500/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                    : 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                }`}
+              >
+                {state.loading ? 'Loading Demo…' : 'Guided Demo'}
+              </button>
+              <button
+                type="button"
+                title="Clear flood sources, reports, blocked roads, and timeline"
+                onClick={handleReset}
+                disabled={state.resetting}
+                className={`min-h-[32px] rounded-md border px-2.5 text-[11px] font-medium transition disabled:opacity-50 ${btnGhostCls}`}
+              >
+                {state.resetting ? 'Resetting…' : 'Reset'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

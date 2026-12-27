@@ -6,14 +6,62 @@
 #include <math.h>
 #include <stdlib.h>
 
-/* Congested edge travel time: base * (1 + load / capacity) */
-static double edge_travel_time(const Edge *e)
+/* Realistic Bengaluru monsoon traffic speed caps (km/h) */
+#define ARTERIAL_SPEED_THRESHOLD_KMPH 35.0
+#define MAX_ARTERIAL_MONSOON_KMPH     18.0  /* ~5.0 m/s */
+#define MAX_RESIDENTIAL_MONSOON_KMPH  12.0  /* ~3.33 m/s */
+#define NEAR_FLOOD_WINDOW_MIN         15.0
+#define NEAR_FLOOD_SLOWDOWN           1.45  /* wet-weather / near-flood slowdown */
+
+/* Effective wet-weather road speed in km/h (capped by road class) */
+static double effective_monsoon_speed_kmph(const Edge *e)
 {
-    double factor = (e->capacity > 0.0) ? (1.0 + e->load / e->capacity) : 1.0;
-    return e->travel_time_min * factor;
+    double cap = (e->speed_kmph >= ARTERIAL_SPEED_THRESHOLD_KMPH)
+                     ? MAX_ARTERIAL_MONSOON_KMPH
+                     : MAX_RESIDENTIAL_MONSOON_KMPH;
+    return (e->speed_kmph > 0.0 && e->speed_kmph < cap) ? e->speed_kmph : cap;
 }
 
-/* Compute global max road speed (m/min) and min coordinate-to-metre scale
+/* Congested, monsoon-adjusted edge travel time in minutes */
+static double edge_travel_time(const Edge *e, const double *flood_time, double t_at_u)
+{
+    double eff_kmph = effective_monsoon_speed_kmph(e);
+    double eff_m_per_min = eff_kmph * (1000.0 / 60.0);
+    double base_min = (eff_m_per_min > 0.0) ? (e->length_m / eff_m_per_min) : e->travel_time_min;
+
+    /* Modelled convoy load/capacity factor */
+    double load_factor = (e->capacity > 0.0) ? (1.0 + e->load / e->capacity) : 1.0;
+
+    /* Extra slowdown when destination junction is within 15 min of flooding */
+    double flood_factor = 1.0;
+    if (flood_time && flood_time[e->to] < INF_TIME * 0.5) {
+        double rem = flood_time[e->to] - t_at_u;
+        if (rem >= 0.0 && rem <= NEAR_FLOOD_WINDOW_MIN) {
+            flood_factor = NEAR_FLOOD_SLOWDOWN;
+        }
+    }
+
+    return base_min * load_factor * flood_factor;
+}
+
+/* Return 1 if undirected edge (u, v) is an interior edge of penalty_path */
+static int is_penalized_interior_edge(int u, int v, const int *penalty_path, int penalty_len)
+{
+    if (!penalty_path || penalty_len < 4) {
+        return 0;
+    }
+    /* Interior edges: indices [1 .. penalty_len-3] -> (path[i], path[i+1]) */
+    for (int i = 1; i + 2 < penalty_len; i++) {
+        int a = penalty_path[i];
+        int b = penalty_path[i + 1];
+        if ((u == a && v == b) || (u == b && v == a)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Compute global max monsoon road speed (m/min) and min coordinate-to-metre scale
  * so that Euclidean distance * min_scale / max_speed is strictly admissible. */
 static void compute_heuristic_params(const Graph *g, double *out_max_speed,
                                      double *out_min_scale)
@@ -26,7 +74,7 @@ static void compute_heuristic_params(const Graph *g, double *out_max_speed,
             if (e->blocked) {
                 continue;
             }
-            double spd = e->speed_kmph * (1000.0 / 60.0);
+            double spd = effective_monsoon_speed_kmph(e) * (1000.0 / 60.0);
             if (spd > max_speed) {
                 max_speed = spd;
             }
@@ -46,20 +94,20 @@ static void compute_heuristic_params(const Graph *g, double *out_max_speed,
     *out_min_scale = (min_scale == DBL_MAX) ? 0.0 : min_scale;
 }
 
-/* Admissible heuristic: min Euclidean travel time to any shelter */
-static double heuristic_to_shelter(const Graph *g, int v,
-                                   const int *shelters, int n_shelters,
+/* Admissible heuristic: min Euclidean monsoon travel time to target(s) */
+static double heuristic_to_targets(const Graph *g, int v,
+                                   const int *targets, int n_targets,
                                    double max_speed, double min_scale)
 {
-    if (max_speed <= 0.0 || min_scale <= 0.0 || n_shelters <= 0) {
+    if (max_speed <= 0.0 || min_scale <= 0.0 || n_targets <= 0) {
         return 0.0;
     }
 
     double best_dist = DBL_MAX;
     double vx = g->nodes[v].x;
     double vy = g->nodes[v].y;
-    for (int i = 0; i < n_shelters; i++) {
-        int s = shelters[i];
+    for (int i = 0; i < n_targets; i++) {
+        int s = targets[i];
         double d = hypot(g->nodes[s].x - vx, g->nodes[s].y - vy);
         if (d < best_dist) {
             best_dist = d;
@@ -69,12 +117,17 @@ static double heuristic_to_shelter(const Graph *g, int v,
     return (best_dist * min_scale) / max_speed;
 }
 
-static EvacResult search_evac(const Graph *g, int start,
-                              const double *flood_time, int use_heuristic)
+static EvacResult search_evac(const Graph *g, int start, int dest_id,
+                              const double *flood_time, int use_heuristic,
+                              const int *penalty_path, int penalty_len,
+                              double penalty_mult)
 {
-    EvacResult res = {0, -1, NULL, 0, 0.0, DBL_MAX, 0};
+    EvacResult res = {0, -1, NULL, 0, 0.0, 0.0, DBL_MAX, 0};
 
     if (!g || start < 0 || start >= g->n) {
+        return res;
+    }
+    if (dest_id < -1 || dest_id >= g->n) {
         return res;
     }
 
@@ -82,28 +135,40 @@ static EvacResult search_evac(const Graph *g, int start,
     if (flood_time && flood_time[start] <= 0.0) {
         return res;
     }
+    /* If explicit destination is already flooded at t = 0, reject immediately */
+    if (dest_id >= 0 && flood_time && flood_time[dest_id] <= 0.0) {
+        return res;
+    }
 
     double max_speed = 0.0, min_scale = 0.0;
-    int *shelters = NULL;
-    int n_shelters = 0;
+    int *targets = NULL;
+    int n_targets = 0;
     if (use_heuristic) {
         compute_heuristic_params(g, &max_speed, &min_scale);
-        shelters = malloc((size_t)g->n * sizeof(int));
-        if (shelters) {
-            for (int i = 0; i < g->n; i++) {
-                if (g->nodes[i].is_shelter) {
-                    shelters[n_shelters++] = i;
+        targets = malloc((size_t)(dest_id >= 0 ? 1 : g->n) * sizeof(int));
+        if (targets) {
+            if (dest_id >= 0) {
+                targets[n_targets++] = dest_id;
+            } else {
+                for (int i = 0; i < g->n; i++) {
+                    if (g->nodes[i].is_shelter) {
+                        targets[n_targets++] = i;
+                    }
                 }
             }
         }
     }
 
-    double *t_at = malloc((size_t)g->n * sizeof(double));
-    int *parent  = malloc((size_t)g->n * sizeof(int));
-    int *closed  = calloc((size_t)g->n, sizeof(int));
-    if (!t_at || !parent || !closed) {
-        free(shelters);
+    double *t_at    = malloc((size_t)g->n * sizeof(double));
+    double *dist_at = malloc((size_t)g->n * sizeof(double));
+    double *gcost   = malloc((size_t)g->n * sizeof(double));
+    int *parent     = malloc((size_t)g->n * sizeof(int));
+    int *closed     = calloc((size_t)g->n, sizeof(int));
+    if (!t_at || !dist_at || !gcost || !parent || !closed) {
+        free(targets);
         free(t_at);
+        free(dist_at);
+        free(gcost);
         free(parent);
         free(closed);
         return res;
@@ -111,6 +176,8 @@ static EvacResult search_evac(const Graph *g, int start,
 
     for (int i = 0; i < g->n; i++) {
         t_at[i] = INF_TIME;
+        dist_at[i] = 0.0;
+        gcost[i] = INF_TIME;
         parent[i] = -1;
     }
 
@@ -118,8 +185,10 @@ static EvacResult search_evac(const Graph *g, int start,
     heap_init(&pq, g->n);
 
     t_at[start] = 0.0;
+    dist_at[start] = 0.0;
+    gcost[start] = 0.0;
     double h0 = use_heuristic
-                    ? heuristic_to_shelter(g, start, shelters, n_shelters,
+                    ? heuristic_to_targets(g, start, targets, n_targets,
                                            max_speed, min_scale)
                     : 0.0;
     heap_push_or_decrease(&pq, start, h0);
@@ -134,7 +203,8 @@ static EvacResult search_evac(const Graph *g, int start,
         closed[u] = 1;
         res.nodes_visited++;
 
-        if (g->nodes[u].is_shelter) {
+        int reached = (dest_id >= 0) ? (u == dest_id) : (g->nodes[u].is_shelter != 0);
+        if (reached) {
             goal = u;
             break;
         }
@@ -144,22 +214,31 @@ static EvacResult search_evac(const Graph *g, int start,
                 continue;
             }
 
-            double arrive_v = t_at[u] + edge_travel_time(e);
+            double dt = edge_travel_time(e, flood_time, t_at[u]);
+            double arrive_v = t_at[u] + dt;
 
             /* Time-safety check: evacuee must reach v strictly before flood */
             if (flood_time && arrive_v >= flood_time[e->to]) {
                 continue;
             }
 
-            if (arrive_v < t_at[e->to]) {
+            double mult = (penalty_mult > 1.0 &&
+                           is_penalized_interior_edge(u, e->to, penalty_path, penalty_len))
+                              ? penalty_mult
+                              : 1.0;
+            double cand_g = gcost[u] + dt * mult;
+
+            if (cand_g < gcost[e->to]) {
+                gcost[e->to] = cand_g;
                 t_at[e->to] = arrive_v;
+                dist_at[e->to] = dist_at[u] + e->length_m;
                 parent[e->to] = u;
                 double h_v = use_heuristic
-                                 ? heuristic_to_shelter(g, e->to, shelters,
-                                                        n_shelters, max_speed,
+                                 ? heuristic_to_targets(g, e->to, targets,
+                                                        n_targets, max_speed,
                                                         min_scale)
                                  : 0.0;
-                heap_push_or_decrease(&pq, e->to, arrive_v + h_v);
+                heap_push_or_decrease(&pq, e->to, cand_g + h_v);
             }
         }
     }
@@ -175,6 +254,7 @@ static EvacResult search_evac(const Graph *g, int start,
             res.found = 1;
             res.shelter_id = goal;
             res.path_len = len;
+            res.total_distance_m = dist_at[goal];
             res.total_time = t_at[goal];
 
             double min_slack = DBL_MAX;
@@ -193,21 +273,38 @@ static EvacResult search_evac(const Graph *g, int start,
     }
 
     heap_free(&pq);
-    free(shelters);
+    free(targets);
     free(t_at);
+    free(dist_at);
+    free(gcost);
     free(parent);
     free(closed);
     return res;
 }
 
+EvacResult run_astar_to(const Graph *g, int start, int dest_id,
+                        const double *flood_time,
+                        const int *penalty_path, int penalty_len,
+                        double penalty_mult)
+{
+    return search_evac(g, start, dest_id, flood_time, 1,
+                       penalty_path, penalty_len, penalty_mult);
+}
+
+EvacResult run_dijkstra_to(const Graph *g, int start, int dest_id,
+                           const double *flood_time)
+{
+    return search_evac(g, start, dest_id, flood_time, 0, NULL, 0, 1.0);
+}
+
 EvacResult run_astar(const Graph *g, int start, const double *flood_time)
 {
-    return search_evac(g, start, flood_time, 1);
+    return run_astar_to(g, start, -1, flood_time, NULL, 0, 1.0);
 }
 
 EvacResult run_dijkstra(const Graph *g, int start, const double *flood_time)
 {
-    return search_evac(g, start, flood_time, 0);
+    return run_dijkstra_to(g, start, -1, flood_time);
 }
 
 void evac_result_free(EvacResult *res)

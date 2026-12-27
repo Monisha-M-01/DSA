@@ -1,0 +1,2143 @@
+{
+  "source": "OpenStreetMap (real POIs snapped to graph nodes)",
+  "verified_shelters_note": "No manually verified government emergency shelters are bundled; schools/hospitals are NOT assumed to be shelters.",
+  "verified_shelters": [],
+  "counts": {
+    "hospital_clinic": 102,
+    "school_college": 104,
+    "emergency_service": 4,
+    "helipad": 3
+  },
+  "facilities": [
+    {
+      "name": "Narayana Hrudayalaya Dental Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.915576,
+      "lng": 77.63499,
+      "source": "OpenStreetMap",
+      "node_id": 284,
+      "node_name": "9th_Main_Road_&_14th_Cross_Road",
+      "snap_m": 47.9
+    },
+    {
+      "name": "Dr Ganesh Medical and Diabetic Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.912901,
+      "lng": 77.64191,
+      "source": "OpenStreetMap",
+      "node_id": 367,
+      "node_name": "16th_Cross_Road_&_17_Main_Road",
+      "snap_m": 21.7
+    },
+    {
+      "name": "Shilpa Homeopathic Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.926731,
+      "lng": 77.634638,
+      "source": "OpenStreetMap",
+      "node_id": 260,
+      "node_name": "4th_Main_Road_&_4th_Cross_Road",
+      "snap_m": 38.4
+    },
+    {
+      "name": "Unnamed hospital_clinic",
+      "category": "hospital_clinic",
+      "lat": 12.913914,
+      "lng": 77.637274,
+      "source": "OpenStreetMap",
+      "node_id": 288,
+      "node_name": "12th_Main_Road_2",
+      "snap_m": 48.7
+    },
+    {
+      "name": "The Apollo Clinic, Bengaluru Urban",
+      "category": "hospital_clinic",
+      "lat": 12.933927,
+      "lng": 77.616139,
+      "source": "OpenStreetMap",
+      "node_id": 280,
+      "node_name": "1st_A_Cross_Road_2",
+      "snap_m": 57.1
+    },
+    {
+      "name": "Sharadha Nursing Home",
+      "category": "hospital_clinic",
+      "lat": 12.942957,
+      "lng": 77.617408,
+      "source": "OpenStreetMap",
+      "node_id": 809,
+      "node_name": "2nd_C_Main_Road",
+      "snap_m": 10.7
+    },
+    {
+      "name": "Srinivasa Nursing Home",
+      "category": "hospital_clinic",
+      "lat": 12.942304,
+      "lng": 77.617489,
+      "source": "OpenStreetMap",
+      "node_id": 1278,
+      "node_name": "node_1278",
+      "snap_m": 15.2
+    },
+    {
+      "name": "Vasan Eye Care Hospital, Koramangala",
+      "category": "hospital_clinic",
+      "lat": 12.940237,
+      "lng": 77.62534,
+      "source": "OpenStreetMap",
+      "node_id": 3750,
+      "node_name": "node_3750",
+      "snap_m": 23.7
+    },
+    {
+      "name": "A K Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.907628,
+      "lng": 77.649316,
+      "source": "OpenStreetMap",
+      "node_id": 1282,
+      "node_name": "24th_Main_Road_&_24th_A_Cross_Road",
+      "snap_m": 19.2
+    },
+    {
+      "name": "health nest",
+      "category": "hospital_clinic",
+      "lat": 12.907599,
+      "lng": 77.648851,
+      "source": "OpenStreetMap",
+      "node_id": 646,
+      "node_name": "24th_A_Cross_Road_&_23rd_Main_Road",
+      "snap_m": 22.1
+    },
+    {
+      "name": "Pristine Health care",
+      "category": "hospital_clinic",
+      "lat": 12.938277,
+      "lng": 77.618675,
+      "source": "OpenStreetMap",
+      "node_id": 855,
+      "node_name": "80_Feet_Road_4",
+      "snap_m": 23.6
+    },
+    {
+      "name": "Prerana Dental Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.918684,
+      "lng": 77.630774,
+      "source": "OpenStreetMap",
+      "node_id": 1353,
+      "node_name": "1st_Avenue_&_4th_Main_Road",
+      "snap_m": 14.0
+    },
+    {
+      "name": "Mamtha Health Center",
+      "category": "hospital_clinic",
+      "lat": 12.918049,
+      "lng": 77.631876,
+      "source": "OpenStreetMap",
+      "node_id": 1296,
+      "node_name": "2nd_Avenue_&_5th_Main_Road",
+      "snap_m": 16.1
+    },
+    {
+      "name": "Agarwal Eye Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.927342,
+      "lng": 77.62213,
+      "source": "OpenStreetMap",
+      "node_id": 3980,
+      "node_name": "18th_Main_Road_11",
+      "snap_m": 37.8
+    },
+    {
+      "name": "Sagar Dental Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.916972,
+      "lng": 77.630057,
+      "source": "OpenStreetMap",
+      "node_id": 1313,
+      "node_name": "Service_Road_&_3rd_Main_Road",
+      "snap_m": 9.6
+    },
+    {
+      "name": "Venkateshwara Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.925784,
+      "lng": 77.617083,
+      "source": "OpenStreetMap",
+      "node_id": 1456,
+      "node_name": "Hosur_Road_&_Madiwala_Underpass_2",
+      "snap_m": 24.6
+    },
+    {
+      "name": "Devi Eye Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.916258,
+      "lng": 77.637407,
+      "source": "OpenStreetMap",
+      "node_id": 1478,
+      "node_name": "13th_Main_Road_&_Service_Road",
+      "snap_m": 22.1
+    },
+    {
+      "name": "Vasan Eye Care",
+      "category": "hospital_clinic",
+      "lat": 12.91027,
+      "lng": 77.626554,
+      "source": "OpenStreetMap",
+      "node_id": 4164,
+      "node_name": "Hosur_Road_18",
+      "snap_m": 44.6
+    },
+    {
+      "name": "Karanth Speciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.916008,
+      "lng": 77.619357,
+      "source": "OpenStreetMap",
+      "node_id": 4022,
+      "node_name": "node_4022",
+      "snap_m": 25.8
+    },
+    {
+      "name": "Aswad Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.914787,
+      "lng": 77.624762,
+      "source": "OpenStreetMap",
+      "node_id": 3937,
+      "node_name": "Hosur_Road_&_Silkboard_Double_Decker_Flyover",
+      "snap_m": 50.0
+    },
+    {
+      "name": "Cure & Care Dental Clinic Dr. Moumita Mukherjee",
+      "category": "hospital_clinic",
+      "lat": 12.907497,
+      "lng": 77.649221,
+      "source": "OpenStreetMap",
+      "node_id": 3590,
+      "node_name": "24th_Main_Road_26",
+      "snap_m": 11.7
+    },
+    {
+      "name": "Magnus Diagnostic Lab",
+      "category": "hospital_clinic",
+      "lat": 12.934919,
+      "lng": 77.630502,
+      "source": "OpenStreetMap",
+      "node_id": 1418,
+      "node_name": "1st_Cross_Road_8",
+      "snap_m": 25.9
+    },
+    {
+      "name": "Greenview Medical Center",
+      "category": "hospital_clinic",
+      "lat": 12.919181,
+      "lng": 77.638138,
+      "source": "OpenStreetMap",
+      "node_id": 1575,
+      "node_name": "14th_Main_Road_6",
+      "snap_m": 31.2
+    },
+    {
+      "name": "Vaidyaratnam Oushadhasala",
+      "category": "hospital_clinic",
+      "lat": 12.9121,
+      "lng": 77.648585,
+      "source": "OpenStreetMap",
+      "node_id": 93,
+      "node_name": "16th_Cross_Road_&_23rd_Main_Road",
+      "snap_m": 40.5
+    },
+    {
+      "name": "Blossoms Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.906439,
+      "lng": 77.630824,
+      "source": "OpenStreetMap",
+      "node_id": 2769,
+      "node_name": "Mangammapalaya_Road_16",
+      "snap_m": 26.5
+    },
+    {
+      "name": "Kottakkal Arya Vaidya Sala",
+      "category": "hospital_clinic",
+      "lat": 12.90026,
+      "lng": 77.6271,
+      "source": "OpenStreetMap",
+      "node_id": 1730,
+      "node_name": "Begur_Road_3",
+      "snap_m": 24.3
+    },
+    {
+      "name": "Prashanth Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.906664,
+      "lng": 77.628746,
+      "source": "OpenStreetMap",
+      "node_id": 3983,
+      "node_name": "node_3983",
+      "snap_m": 15.2
+    },
+    {
+      "name": "Apollo Cradle",
+      "category": "hospital_clinic",
+      "lat": 12.93681,
+      "lng": 77.620634,
+      "source": "OpenStreetMap",
+      "node_id": 723,
+      "node_name": "5th_Cross_Road_&_17th_D_Main_Road",
+      "snap_m": 27.4
+    },
+    {
+      "name": "Bhagavathi Hospitals Private Limited",
+      "category": "hospital_clinic",
+      "lat": 12.916126,
+      "lng": 77.631151,
+      "source": "OpenStreetMap",
+      "node_id": 511,
+      "node_name": "14th_Cross_Road_6",
+      "snap_m": 49.4
+    },
+    {
+      "name": "Gunasheela Hospitals",
+      "category": "hospital_clinic",
+      "lat": 12.925011,
+      "lng": 77.627871,
+      "source": "OpenStreetMap",
+      "node_id": 1436,
+      "node_name": "8th_Main_Road_&_Sarjapura_Road_2",
+      "snap_m": 67.2
+    },
+    {
+      "name": "Murthy Health and Research Centre",
+      "category": "hospital_clinic",
+      "lat": 12.924764,
+      "lng": 77.638286,
+      "source": "OpenStreetMap",
+      "node_id": 2390,
+      "node_name": "Sarjapur_Road_5",
+      "snap_m": 11.3
+    },
+    {
+      "name": "Annayya Healthcare Pvt Ltd",
+      "category": "hospital_clinic",
+      "lat": 12.91826,
+      "lng": 77.638129,
+      "source": "OpenStreetMap",
+      "node_id": 2153,
+      "node_name": "14th_Main_Road_&_4th_Cross_Road",
+      "snap_m": 35.0
+    },
+    {
+      "name": "Welnext",
+      "category": "hospital_clinic",
+      "lat": 12.924006,
+      "lng": 77.654506,
+      "source": "OpenStreetMap",
+      "node_id": 1411,
+      "node_name": "Outer_Ring_Road_5",
+      "snap_m": 26.5
+    },
+    {
+      "name": "Koramangala\u00a0Poly Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.936673,
+      "lng": 77.622896,
+      "source": "OpenStreetMap",
+      "node_id": 747,
+      "node_name": "17th_E_Main_Road_&_6th_Cross_Road",
+      "snap_m": 29.0
+    },
+    {
+      "name": "Ismile Dental & Oral Health Care Centre",
+      "category": "hospital_clinic",
+      "lat": 12.915785,
+      "lng": 77.619405,
+      "source": "OpenStreetMap",
+      "node_id": 2881,
+      "node_name": "2nd_Cross_Road_31",
+      "snap_m": 24.0
+    },
+    {
+      "name": "Keva Ayurveda Health Care Pvt Ltd",
+      "category": "hospital_clinic",
+      "lat": 12.912706,
+      "lng": 77.620167,
+      "source": "OpenStreetMap",
+      "node_id": 2742,
+      "node_name": "node_2742",
+      "snap_m": 66.8
+    },
+    {
+      "name": "Healing Earth Multispeciality Ayurveda Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.916536,
+      "lng": 77.636186,
+      "source": "OpenStreetMap",
+      "node_id": 1413,
+      "node_name": "Outer_Ring_Road_&_9th_Main_Road",
+      "snap_m": 94.8
+    },
+    {
+      "name": "Global Ayurveda Multispeciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.916579,
+      "lng": 77.636219,
+      "source": "OpenStreetMap",
+      "node_id": 1413,
+      "node_name": "Outer_Ring_Road_&_9th_Main_Road",
+      "snap_m": 100.2
+    },
+    {
+      "name": "Fj Merrit Hydrotherapy And Wellness",
+      "category": "hospital_clinic",
+      "lat": 12.934422,
+      "lng": 77.629979,
+      "source": "OpenStreetMap",
+      "node_id": 2138,
+      "node_name": "1st_Cross_Road_25",
+      "snap_m": 29.5
+    },
+    {
+      "name": "Dr Batra's HealthCare Clinics",
+      "category": "hospital_clinic",
+      "lat": 12.918427,
+      "lng": 77.651848,
+      "source": "OpenStreetMap",
+      "node_id": 565,
+      "node_name": "27th_Main_Road_&_10th_Cross_Road",
+      "snap_m": 45.0
+    },
+    {
+      "name": "Shradha Nursing Home",
+      "category": "hospital_clinic",
+      "lat": 12.942281,
+      "lng": 77.620828,
+      "source": "OpenStreetMap",
+      "node_id": 3834,
+      "node_name": "8th_Cross_Road_18",
+      "snap_m": 37.2
+    },
+    {
+      "name": "Surya Diagnostics and Health Services",
+      "category": "hospital_clinic",
+      "lat": 12.924283,
+      "lng": 77.617088,
+      "source": "OpenStreetMap",
+      "node_id": 1684,
+      "node_name": "node_1684",
+      "snap_m": 22.0
+    },
+    {
+      "name": "Apollo Diagnostics",
+      "category": "hospital_clinic",
+      "lat": 12.937327,
+      "lng": 77.624017,
+      "source": "OpenStreetMap",
+      "node_id": 822,
+      "node_name": "6th_Cross_Road_&_17th_D_Main_Road",
+      "snap_m": 32.9
+    },
+    {
+      "name": "Acura Speciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.935321,
+      "lng": 77.62055,
+      "source": "OpenStreetMap",
+      "node_id": 726,
+      "node_name": "17th_C_Main_Road_&_3rd_Cross_Road",
+      "snap_m": 11.3
+    },
+    {
+      "name": "Nova IVI Fertility",
+      "category": "hospital_clinic",
+      "lat": 12.93383,
+      "lng": 77.619937,
+      "source": "OpenStreetMap",
+      "node_id": 842,
+      "node_name": "1st_A_Cross_Road_&_1st_Cross_Road",
+      "snap_m": 37.4
+    },
+    {
+      "name": "Prashanth Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.906713,
+      "lng": 77.626508,
+      "source": "OpenStreetMap",
+      "node_id": 1593,
+      "node_name": "6th_Main_Road_4",
+      "snap_m": 61.5
+    },
+    {
+      "name": "Welnext",
+      "category": "hospital_clinic",
+      "lat": 12.924287,
+      "lng": 77.653285,
+      "source": "OpenStreetMap",
+      "node_id": 3125,
+      "node_name": "node_3125",
+      "snap_m": 30.0
+    },
+    {
+      "name": "Vachani Vista",
+      "category": "hospital_clinic",
+      "lat": 12.932003,
+      "lng": 77.623,
+      "source": "OpenStreetMap",
+      "node_id": 793,
+      "node_name": "16th_B_Main_Road_&_7th_A_Cross_Road",
+      "snap_m": 36.1
+    },
+    {
+      "name": "Aparna Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.936209,
+      "lng": 77.616947,
+      "source": "OpenStreetMap",
+      "node_id": 728,
+      "node_name": "2nd_Main_Road_&_1st_Main_Road",
+      "snap_m": 18.2
+    },
+    {
+      "name": "Apollo Spectra Hospitals",
+      "category": "hospital_clinic",
+      "lat": 12.933817,
+      "lng": 77.620161,
+      "source": "OpenStreetMap",
+      "node_id": 842,
+      "node_name": "1st_A_Cross_Road_&_1st_Cross_Road",
+      "snap_m": 20.6
+    },
+    {
+      "name": "Sankeerthana Hospital and Fertility Center",
+      "category": "hospital_clinic",
+      "lat": 12.925601,
+      "lng": 77.635964,
+      "source": "OpenStreetMap",
+      "node_id": 696,
+      "node_name": "Sarjapura_Road",
+      "snap_m": 55.7
+    },
+    {
+      "name": "Apollo Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.913805,
+      "lng": 77.636685,
+      "source": "OpenStreetMap",
+      "node_id": 288,
+      "node_name": "12th_Main_Road_2",
+      "snap_m": 29.5
+    },
+    {
+      "name": "Shiva Vision Care",
+      "category": "hospital_clinic",
+      "lat": 12.936653,
+      "lng": 77.627713,
+      "source": "OpenStreetMap",
+      "node_id": 2849,
+      "node_name": "node_2849",
+      "snap_m": 14.3
+    },
+    {
+      "name": "Maithriye Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.919538,
+      "lng": 77.632842,
+      "source": "OpenStreetMap",
+      "node_id": 1799,
+      "node_name": "Venkatapura_Main_Road_&_10th_Cross_Road",
+      "snap_m": 16.1
+    },
+    {
+      "name": "Sri Venkateshwara Hospitals",
+      "category": "hospital_clinic",
+      "lat": 12.926471,
+      "lng": 77.61674,
+      "source": "OpenStreetMap",
+      "node_id": 1395,
+      "node_name": "1st_Cross_Road_6",
+      "snap_m": 33.1
+    },
+    {
+      "name": "Nova Specialty Surgery Center, Koramangala",
+      "category": "hospital_clinic",
+      "lat": 12.93391,
+      "lng": 77.620208,
+      "source": "OpenStreetMap",
+      "node_id": 842,
+      "node_name": "1st_A_Cross_Road_&_1st_Cross_Road",
+      "snap_m": 29.8
+    },
+    {
+      "name": "Varalakshmi Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.924624,
+      "lng": 77.617097,
+      "source": "OpenStreetMap",
+      "node_id": 2168,
+      "node_name": "2nd_Main_Road_&_2nd_Cross_Road_2",
+      "snap_m": 26.9
+    },
+    {
+      "name": "Sankalp Netralaya and Polyclinic",
+      "category": "hospital_clinic",
+      "lat": 12.913213,
+      "lng": 77.644849,
+      "source": "OpenStreetMap",
+      "node_id": 2454,
+      "node_name": "19th_Main_Road_&_15th_Cross_Road_2",
+      "snap_m": 22.5
+    },
+    {
+      "name": "Mahanth Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.907962,
+      "lng": 77.623571,
+      "source": "OpenStreetMap",
+      "node_id": 1639,
+      "node_name": "node_1639",
+      "snap_m": 45.7
+    },
+    {
+      "name": "Devi Eye Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.941211,
+      "lng": 77.623899,
+      "source": "OpenStreetMap",
+      "node_id": 1281,
+      "node_name": "18th_Main_Road_&_Srinivagilu_Main_Road_2",
+      "snap_m": 20.8
+    },
+    {
+      "name": "Kamala Nethralaya",
+      "category": "hospital_clinic",
+      "lat": 12.931431,
+      "lng": 77.623358,
+      "source": "OpenStreetMap",
+      "node_id": 4017,
+      "node_name": "16th_B_Main_Road_10",
+      "snap_m": 25.6
+    },
+    {
+      "name": "CGHS Dispensary No.7",
+      "category": "hospital_clinic",
+      "lat": 12.925152,
+      "lng": 77.624502,
+      "source": "OpenStreetMap",
+      "node_id": 1669,
+      "node_name": "Sarjapura_Road_3",
+      "snap_m": 92.9
+    },
+    {
+      "name": "HCG, Koramangala",
+      "category": "hospital_clinic",
+      "lat": 12.934328,
+      "lng": 77.622885,
+      "source": "OpenStreetMap",
+      "node_id": 714,
+      "node_name": "17th_A_Main_Road_&_3rd_Cross_Road",
+      "snap_m": 26.1
+    },
+    {
+      "name": "Uma Nursing Home, Bengaluru Rural",
+      "category": "hospital_clinic",
+      "lat": 12.906356,
+      "lng": 77.6303,
+      "source": "OpenStreetMap",
+      "node_id": 2943,
+      "node_name": "Mangammapalaya_Road_18",
+      "snap_m": 10.9
+    },
+    {
+      "name": "Bhaanu Nursing Home",
+      "category": "hospital_clinic",
+      "lat": 12.90746,
+      "lng": 77.627444,
+      "source": "OpenStreetMap",
+      "node_id": 1248,
+      "node_name": "Bhanu_Nursing_Home_Road_2",
+      "snap_m": 19.9
+    },
+    {
+      "name": "Bhagavathi Multi Speciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.916064,
+      "lng": 77.630822,
+      "source": "OpenStreetMap",
+      "node_id": 509,
+      "node_name": "14th_Cross_Road_&_3_A_Main_Road",
+      "snap_m": 46.8
+    },
+    {
+      "name": "Kaveri Speciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.923677,
+      "lng": 77.619311,
+      "source": "OpenStreetMap",
+      "node_id": 2657,
+      "node_name": "Sidharata_colony_Road",
+      "snap_m": 25.7
+    },
+    {
+      "name": "Well Spring hospital",
+      "category": "hospital_clinic",
+      "lat": 12.942568,
+      "lng": 77.622435,
+      "source": "OpenStreetMap",
+      "node_id": 3365,
+      "node_name": "80_Feet_Road_&_Srinivagilu_Main_Road_2",
+      "snap_m": 27.6
+    },
+    {
+      "name": "S.M.S. Nursing Home",
+      "category": "hospital_clinic",
+      "lat": 12.920831,
+      "lng": 77.620178,
+      "source": "OpenStreetMap",
+      "node_id": 3730,
+      "node_name": "Hosur_Road_13",
+      "snap_m": 21.7
+    },
+    {
+      "name": "Roopena Agrahara Government Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.910214,
+      "lng": 77.624465,
+      "source": "OpenStreetMap",
+      "node_id": 2699,
+      "node_name": "Viratnagar_Main_Road_22",
+      "snap_m": 36.7
+    },
+    {
+      "name": "Chamundi Hi Tech Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.924092,
+      "lng": 77.617785,
+      "source": "OpenStreetMap",
+      "node_id": 2170,
+      "node_name": "2nd_Cross_Road_&_3rd_Cross_Road_3",
+      "snap_m": 13.2
+    },
+    {
+      "name": "Devi Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.923944,
+      "lng": 77.619863,
+      "source": "OpenStreetMap",
+      "node_id": 1938,
+      "node_name": "5th_Cross_Road_&_Sidharata_colony_Road",
+      "snap_m": 33.5
+    },
+    {
+      "name": "St. Johns hospital Emergency ward",
+      "category": "hospital_clinic",
+      "lat": 12.930594,
+      "lng": 77.618616,
+      "source": "OpenStreetMap",
+      "node_id": 4157,
+      "node_name": "Sarjapura_Road_16",
+      "snap_m": 291.8
+    },
+    {
+      "name": "IVF Access - Fertility Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.944933,
+      "lng": 77.619637,
+      "source": "OpenStreetMap",
+      "node_id": 2965,
+      "node_name": "node_2965",
+      "snap_m": 43.4
+    },
+    {
+      "name": "Olivia Hair & Skin Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.917464,
+      "lng": 77.651512,
+      "source": "OpenStreetMap",
+      "node_id": 145,
+      "node_name": "11th_Cross_Road_&_27th_Main_Road",
+      "snap_m": 25.9
+    },
+    {
+      "name": "Skinsi",
+      "category": "hospital_clinic",
+      "lat": 12.933355,
+      "lng": 77.622471,
+      "source": "OpenStreetMap",
+      "node_id": 1409,
+      "node_name": "1st_A_Cross_Road_&_1st_Cross_Road_2",
+      "snap_m": 23.9
+    },
+    {
+      "name": "Toothsi",
+      "category": "hospital_clinic",
+      "lat": 12.933375,
+      "lng": 77.622458,
+      "source": "OpenStreetMap",
+      "node_id": 1409,
+      "node_name": "1st_A_Cross_Road_&_1st_Cross_Road_2",
+      "snap_m": 22.7
+    },
+    {
+      "name": "Aspire",
+      "category": "hospital_clinic",
+      "lat": 12.917436,
+      "lng": 77.64467,
+      "source": "OpenStreetMap",
+      "node_id": 1615,
+      "node_name": "11th_Cross_Road_&_19th_Main_Road",
+      "snap_m": 35.2
+    },
+    {
+      "name": "Jiva Ayurveda",
+      "category": "hospital_clinic",
+      "lat": 12.912758,
+      "lng": 77.651924,
+      "source": "OpenStreetMap",
+      "node_id": 90,
+      "node_name": "16th_Cross_Road_&_27th_Main_Road",
+      "snap_m": 25.5
+    },
+    {
+      "name": "Lotus Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.914483,
+      "lng": 77.649156,
+      "source": "OpenStreetMap",
+      "node_id": 40,
+      "node_name": "15th_Cross_Road_&_24th_Main_Road",
+      "snap_m": 53.4
+    },
+    {
+      "name": "Epicorium Skin Hair Nail Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.915019,
+      "lng": 77.632512,
+      "source": "OpenStreetMap",
+      "node_id": 296,
+      "node_name": "5th_Main_Road",
+      "snap_m": 50.8
+    },
+    {
+      "name": "sugar.fit",
+      "category": "hospital_clinic",
+      "lat": 12.908927,
+      "lng": 77.64946,
+      "source": "OpenStreetMap",
+      "node_id": 50,
+      "node_name": "22nd_Cross_Road_&_24th_Main_Road",
+      "snap_m": 24.2
+    },
+    {
+      "name": "Ashirvad Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.920669,
+      "lng": 77.64957,
+      "source": "OpenStreetMap",
+      "node_id": 97,
+      "node_name": "4th_Cross_Road_&_24th_Main_Road",
+      "snap_m": 19.6
+    },
+    {
+      "name": "Care Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.916395,
+      "lng": 77.650983,
+      "source": "OpenStreetMap",
+      "node_id": 402,
+      "node_name": "12th_Cross_Road_&_26th_Main_Road",
+      "snap_m": 28.4
+    },
+    {
+      "name": "Sai Thunga Hospitals",
+      "category": "hospital_clinic",
+      "lat": 12.924001,
+      "lng": 77.648181,
+      "source": "OpenStreetMap",
+      "node_id": 1577,
+      "node_name": "1st_Cross_Road_12",
+      "snap_m": 54.3
+    },
+    {
+      "name": "Cherish Fertinity Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.929614,
+      "lng": 77.631624,
+      "source": "OpenStreetMap",
+      "node_id": 269,
+      "node_name": "8A_Main_Road_&_7th_Cross_Road",
+      "snap_m": 31.2
+    },
+    {
+      "name": "Milann",
+      "category": "hospital_clinic",
+      "lat": 12.912398,
+      "lng": 77.641918,
+      "source": "OpenStreetMap",
+      "node_id": 3972,
+      "node_name": "17_Main_Road_&_17th_Cross_Road",
+      "snap_m": 22.6
+    },
+    {
+      "name": "West Mead Clinic",
+      "category": "hospital_clinic",
+      "lat": 12.916601,
+      "lng": 77.634972,
+      "source": "OpenStreetMap",
+      "node_id": 2478,
+      "node_name": "Service_Road_14",
+      "snap_m": 21.0
+    },
+    {
+      "name": "Beams Hospitals Private Limited",
+      "category": "hospital_clinic",
+      "lat": 12.934228,
+      "lng": 77.629632,
+      "source": "OpenStreetMap",
+      "node_id": 2164,
+      "node_name": "12th_Main_Road_&_80_Feet_Road",
+      "snap_m": 22.8
+    },
+    {
+      "name": "Bangalore Gastro Centre",
+      "category": "hospital_clinic",
+      "lat": 12.916004,
+      "lng": 77.652309,
+      "source": "OpenStreetMap",
+      "node_id": 2453,
+      "node_name": "13th_Cross_Road_8",
+      "snap_m": 33.1
+    },
+    {
+      "name": "Proteeth Dental",
+      "category": "hospital_clinic",
+      "lat": 12.934622,
+      "lng": 77.628467,
+      "source": "OpenStreetMap",
+      "node_id": 238,
+      "node_name": "5th_Cross_Road_&_15th_Main_Road",
+      "snap_m": 26.5
+    },
+    {
+      "name": "Orange Health Labs",
+      "category": "hospital_clinic",
+      "lat": 12.9126,
+      "lng": 77.632936,
+      "source": "OpenStreetMap",
+      "node_id": 81,
+      "node_name": "17th_Cross_Road_2",
+      "snap_m": 16.8
+    },
+    {
+      "name": "Healing Hands Clinic - HSR Layout, Bengaluru",
+      "category": "hospital_clinic",
+      "lat": 12.912042,
+      "lng": 77.64799,
+      "source": "OpenStreetMap",
+      "node_id": 92,
+      "node_name": "16th_Cross_Road_&_22C_Main_Road",
+      "snap_m": 48.0
+    },
+    {
+      "name": "Ovum Women & Child Speciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.907269,
+      "lng": 77.64555,
+      "source": "OpenStreetMap",
+      "node_id": 1614,
+      "node_name": "25th_Cross_Road_6",
+      "snap_m": 22.5
+    },
+    {
+      "name": "St.John's Medical College Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.929627,
+      "lng": 77.618621,
+      "source": "OpenStreetMap",
+      "node_id": 4157,
+      "node_name": "Sarjapura_Road_16",
+      "snap_m": 194.0
+    },
+    {
+      "name": "Greenview Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.919193,
+      "lng": 77.638122,
+      "source": "OpenStreetMap",
+      "node_id": 1575,
+      "node_name": "14th_Main_Road_6",
+      "snap_m": 31.3
+    },
+    {
+      "name": "Unnamed hospital_clinic",
+      "category": "hospital_clinic",
+      "lat": 12.934673,
+      "lng": 77.628782,
+      "source": "OpenStreetMap",
+      "node_id": 240,
+      "node_name": "5th_Cross_Road_&_14th_Main_Road_2",
+      "snap_m": 51.6
+    },
+    {
+      "name": "Janya Fertility",
+      "category": "hospital_clinic",
+      "lat": 12.917575,
+      "lng": 77.651508,
+      "source": "OpenStreetMap",
+      "node_id": 145,
+      "node_name": "11th_Cross_Road_&_27th_Main_Road",
+      "snap_m": 34.6
+    },
+    {
+      "name": "touchwood",
+      "category": "hospital_clinic",
+      "lat": 12.905999,
+      "lng": 77.651123,
+      "source": "OpenStreetMap",
+      "node_id": 641,
+      "node_name": "26th_Main_Road_&_25th_D_Cross_Road",
+      "snap_m": 28.8
+    },
+    {
+      "name": "Phoenix Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.91661,
+      "lng": 77.645052,
+      "source": "OpenStreetMap",
+      "node_id": 1615,
+      "node_name": "11th_Cross_Road_&_19th_Main_Road",
+      "snap_m": 66.6
+    },
+    {
+      "name": "Bhoomi Diagnostics",
+      "category": "hospital_clinic",
+      "lat": 12.911699,
+      "lng": 77.649544,
+      "source": "OpenStreetMap",
+      "node_id": 2355,
+      "node_name": "18th_Cross_Road_6",
+      "snap_m": 44.9
+    },
+    {
+      "name": "Narayana Multispeciality Hospital",
+      "category": "hospital_clinic",
+      "lat": 12.908175,
+      "lng": 77.643511,
+      "source": "OpenStreetMap",
+      "node_id": 2374,
+      "node_name": "node_2374",
+      "snap_m": 38.8
+    },
+    {
+      "name": "Angel Heart Montessori Play School",
+      "category": "school_college",
+      "lat": 12.91875,
+      "lng": 77.651833,
+      "source": "OpenStreetMap",
+      "node_id": 165,
+      "node_name": "8th_Cross_Road_&_27th_Main_Road",
+      "snap_m": 36.6
+    },
+    {
+      "name": "The Oxford Dental College & Hospital",
+      "category": "school_college",
+      "lat": 12.900151,
+      "lng": 77.630134,
+      "source": "OpenStreetMap",
+      "node_id": 1111,
+      "node_name": "Service_Road_2",
+      "snap_m": 261.9
+    },
+    {
+      "name": "Bethany High School Koramangala",
+      "category": "school_college",
+      "lat": 12.940497,
+      "lng": 77.620762,
+      "source": "OpenStreetMap",
+      "node_id": 770,
+      "node_name": "19th_Main_Road_&_5th_Cross_Road",
+      "snap_m": 52.7
+    },
+    {
+      "name": "Kripanidhi Cambridge Public School",
+      "category": "school_college",
+      "lat": 12.924637,
+      "lng": 77.638451,
+      "source": "OpenStreetMap",
+      "node_id": 1886,
+      "node_name": "Sarjapur_Road_&_Yelammadevi_Temple_Road",
+      "snap_m": 19.9
+    },
+    {
+      "name": "Alliance Business School Admin Office",
+      "category": "school_college",
+      "lat": 12.916949,
+      "lng": 77.6194,
+      "source": "OpenStreetMap",
+      "node_id": 690,
+      "node_name": "35th_Main_Road",
+      "snap_m": 32.7
+    },
+    {
+      "name": "Sri Ram Driving School",
+      "category": "school_college",
+      "lat": 12.900349,
+      "lng": 77.62713,
+      "source": "OpenStreetMap",
+      "node_id": 1730,
+      "node_name": "Begur_Road_3",
+      "snap_m": 17.6
+    },
+    {
+      "name": "The Oxford College of Engineering",
+      "category": "school_college",
+      "lat": 12.902052,
+      "lng": 77.631261,
+      "source": "OpenStreetMap",
+      "node_id": 3995,
+      "node_name": "node_3995",
+      "snap_m": 50.2
+    },
+    {
+      "name": "Eye Level Learning Center",
+      "category": "school_college",
+      "lat": 12.941958,
+      "lng": 77.622786,
+      "source": "OpenStreetMap",
+      "node_id": 755,
+      "node_name": "19th_Main_Road_&_18th_Main_Road",
+      "snap_m": 12.6
+    },
+    {
+      "name": "GHPS Yellukunte",
+      "category": "school_college",
+      "lat": 12.905648,
+      "lng": 77.641476,
+      "source": "OpenStreetMap",
+      "node_id": 2297,
+      "node_name": "27th_Cross_Road_3",
+      "snap_m": 27.6
+    },
+    {
+      "name": "GHPS Agara",
+      "category": "school_college",
+      "lat": 12.923779,
+      "lng": 77.650165,
+      "source": "OpenStreetMap",
+      "node_id": 94,
+      "node_name": "1st_Cross_Road_&_24th_Main_Road",
+      "snap_m": 47.6
+    },
+    {
+      "name": "Vidya Jyothi KHPS BTM Layout",
+      "category": "school_college",
+      "lat": 12.914145,
+      "lng": 77.616097,
+      "source": "OpenStreetMap",
+      "node_id": 3640,
+      "node_name": "Tank_Bund_Road_10",
+      "snap_m": 33.3
+    },
+    {
+      "name": "GKHPS Bommanahalli",
+      "category": "school_college",
+      "lat": 12.906454,
+      "lng": 77.629646,
+      "source": "OpenStreetMap",
+      "node_id": 979,
+      "node_name": "Mangammapalaya_Road_3",
+      "snap_m": 15.1
+    },
+    {
+      "name": "GUHPS Bommanahalli",
+      "category": "school_college",
+      "lat": 12.905705,
+      "lng": 77.627114,
+      "source": "OpenStreetMap",
+      "node_id": 3426,
+      "node_name": "node_3426",
+      "snap_m": 8.1
+    },
+    {
+      "name": "GMPS Koramangala",
+      "category": "school_college",
+      "lat": 12.943663,
+      "lng": 77.618938,
+      "source": "OpenStreetMap",
+      "node_id": 839,
+      "node_name": "Lakshmi_Devi_Temple_Road",
+      "snap_m": 26.4
+    },
+    {
+      "name": "Chikanna Madevi HPS Venkatapur",
+      "category": "school_college",
+      "lat": 12.921781,
+      "lng": 77.636348,
+      "source": "OpenStreetMap",
+      "node_id": 3694,
+      "node_name": "node_3694",
+      "snap_m": 15.4
+    },
+    {
+      "name": "Government Model Public School Venkatapura",
+      "category": "school_college",
+      "lat": 12.920738,
+      "lng": 77.633834,
+      "source": "OpenStreetMap",
+      "node_id": 3692,
+      "node_name": "node_3692",
+      "snap_m": 10.5
+    },
+    {
+      "name": "GHPS Ksrp Koramangala",
+      "category": "school_college",
+      "lat": 12.924349,
+      "lng": 77.632569,
+      "source": "OpenStreetMap",
+      "node_id": 3720,
+      "node_name": "7th_B_Main_Road_&_Sarjapura_Road",
+      "snap_m": 57.0
+    },
+    {
+      "name": "Sri Sathyanarayana HPS Madival",
+      "category": "school_college",
+      "lat": 12.924473,
+      "lng": 77.618574,
+      "source": "OpenStreetMap",
+      "node_id": 3346,
+      "node_name": "Mahayogi_Vemana_Road_3",
+      "snap_m": 38.0
+    },
+    {
+      "name": "GHPS Eegipura",
+      "category": "school_college",
+      "lat": 12.944743,
+      "lng": 77.629654,
+      "source": "OpenStreetMap",
+      "node_id": 3039,
+      "node_name": "node_3039",
+      "snap_m": 26.0
+    },
+    {
+      "name": "GUHPS Madivala",
+      "category": "school_college",
+      "lat": 12.922181,
+      "lng": 77.619154,
+      "source": "OpenStreetMap",
+      "node_id": 943,
+      "node_name": "2nd_cross_road_&_VP_Road",
+      "snap_m": 8.2
+    },
+    {
+      "name": "Sadhguru Sai Baba HPS Roopena Bommanahalli",
+      "category": "school_college",
+      "lat": 12.910388,
+      "lng": 77.624948,
+      "source": "OpenStreetMap",
+      "node_id": 2700,
+      "node_name": "node_2700",
+      "snap_m": 12.4
+    },
+    {
+      "name": "GHPS Kodichikkana Halli",
+      "category": "school_college",
+      "lat": 12.900603,
+      "lng": 77.620186,
+      "source": "OpenStreetMap",
+      "node_id": 1625,
+      "node_name": "node_1625",
+      "snap_m": 28.1
+    },
+    {
+      "name": "GUHPS Mangammana Palya",
+      "category": "school_college",
+      "lat": 12.904213,
+      "lng": 77.635051,
+      "source": "OpenStreetMap",
+      "node_id": 1183,
+      "node_name": "node_1183",
+      "snap_m": 16.6
+    },
+    {
+      "name": "Brilliant HPS HSR Layout, BBMP Agara",
+      "category": "school_college",
+      "lat": 12.917789,
+      "lng": 77.648656,
+      "source": "OpenStreetMap",
+      "node_id": 132,
+      "node_name": "11th_Cross_Road_&_23rd_Main_Road",
+      "snap_m": 57.4
+    },
+    {
+      "name": "GULPS Parangipalya, BBMP Agara",
+      "category": "school_college",
+      "lat": 12.909724,
+      "lng": 77.650152,
+      "source": "OpenStreetMap",
+      "node_id": 2904,
+      "node_name": "node_2904",
+      "snap_m": 30.8
+    },
+    {
+      "name": "Mount Carmel EHPS HSR Layout, BBMP Agara",
+      "category": "school_college",
+      "lat": 12.91378,
+      "lng": 77.648469,
+      "source": "OpenStreetMap",
+      "node_id": 377,
+      "node_name": "15th_Cross_Road_&_23rd_Main_Road",
+      "snap_m": 29.7
+    },
+    {
+      "name": "St Joseph HPS Bommana Halli",
+      "category": "school_college",
+      "lat": 12.906129,
+      "lng": 77.6244,
+      "source": "OpenStreetMap",
+      "node_id": 3908,
+      "node_name": "4th_Cross_Road_29",
+      "snap_m": 19.9
+    },
+    {
+      "name": "Al Rahi Edu Sch Bommanahalli",
+      "category": "school_college",
+      "lat": 12.905069,
+      "lng": 77.63518,
+      "source": "OpenStreetMap",
+      "node_id": 1185,
+      "node_name": "node_1185",
+      "snap_m": 27.3
+    },
+    {
+      "name": "New Cambridge Convent &HS, Bommana Halli",
+      "category": "school_college",
+      "lat": 12.908089,
+      "lng": 77.624297,
+      "source": "OpenStreetMap",
+      "node_id": 1254,
+      "node_name": "Bhanu_Nursing_Home_Road_3",
+      "snap_m": 7.9
+    },
+    {
+      "name": "EHPS New Francis, Bommana Halli",
+      "category": "school_college",
+      "lat": 12.904348,
+      "lng": 77.620518,
+      "source": "OpenStreetMap",
+      "node_id": 1983,
+      "node_name": "13th_Main_Road_11",
+      "snap_m": 51.3
+    },
+    {
+      "name": "English Higher Primary School",
+      "category": "school_college",
+      "lat": 12.906546,
+      "lng": 77.621494,
+      "source": "OpenStreetMap",
+      "node_id": 1980,
+      "node_name": "3rd_Cross_Road_12",
+      "snap_m": 25.0
+    },
+    {
+      "name": "Lorven Pub Sch, Bommanahalli",
+      "category": "school_college",
+      "lat": 12.903718,
+      "lng": 77.625797,
+      "source": "OpenStreetMap",
+      "node_id": 2555,
+      "node_name": "node_2555",
+      "snap_m": 23.4
+    },
+    {
+      "name": "Tilak English School, Bommana Halli Cmc",
+      "category": "school_college",
+      "lat": 12.901301,
+      "lng": 77.63633,
+      "source": "OpenStreetMap",
+      "node_id": 2230,
+      "node_name": "8th_Cross_Road_9",
+      "snap_m": 26.0
+    },
+    {
+      "name": "Newton Public School",
+      "category": "school_college",
+      "lat": 12.906684,
+      "lng": 77.635423,
+      "source": "OpenStreetMap",
+      "node_id": 3872,
+      "node_name": "node_3872",
+      "snap_m": 10.3
+    },
+    {
+      "name": "New Pecidencny Public School Icse",
+      "category": "school_college",
+      "lat": 12.905778,
+      "lng": 77.622159,
+      "source": "OpenStreetMap",
+      "node_id": 3193,
+      "node_name": "node_3193",
+      "snap_m": 12.6
+    },
+    {
+      "name": "New Madar Teresa",
+      "category": "school_college",
+      "lat": 12.900011,
+      "lng": 77.645275,
+      "source": "OpenStreetMap",
+      "node_id": 1188,
+      "node_name": "Hosapalya_Main_Road",
+      "snap_m": 18.4
+    },
+    {
+      "name": "EHPS Baldwin School",
+      "category": "school_college",
+      "lat": 12.910223,
+      "lng": 77.635705,
+      "source": "OpenStreetMap",
+      "node_id": 458,
+      "node_name": "10th_Main_Road_5",
+      "snap_m": 15.0
+    },
+    {
+      "name": "GLPS Rajendranagar, Koramangala",
+      "category": "school_college",
+      "lat": 12.944859,
+      "lng": 77.617053,
+      "source": "OpenStreetMap",
+      "node_id": 889,
+      "node_name": "7th_Main_Road_&_1st_Cross_Road",
+      "snap_m": 19.4
+    },
+    {
+      "name": "Holy Saint Eng Sch Koramangala",
+      "category": "school_college",
+      "lat": 12.935698,
+      "lng": 77.616634,
+      "source": "OpenStreetMap",
+      "node_id": 812,
+      "node_name": "2nd_Cross_Road_&_1st_Main_Road_3",
+      "snap_m": 17.5
+    },
+    {
+      "name": "Neena HPS Kormangala",
+      "category": "school_college",
+      "lat": 12.935468,
+      "lng": 77.61721,
+      "source": "OpenStreetMap",
+      "node_id": 185,
+      "node_name": "2nd_Cross_Road_&_17th_Main_Road",
+      "snap_m": 35.0
+    },
+    {
+      "name": "Babymona EHPS Koramangala",
+      "category": "school_college",
+      "lat": 12.934955,
+      "lng": 77.621746,
+      "source": "OpenStreetMap",
+      "node_id": 3831,
+      "node_name": "2nd_Cross_Road_39",
+      "snap_m": 77.0
+    },
+    {
+      "name": "Mes HS, Koramangala",
+      "category": "school_college",
+      "lat": 12.941238,
+      "lng": 77.618726,
+      "source": "OpenStreetMap",
+      "node_id": 2974,
+      "node_name": "Adugodi_Main_Rd",
+      "snap_m": 8.2
+    },
+    {
+      "name": "Cephas Memorial Sch Rajendranagra, Koramangala",
+      "category": "school_college",
+      "lat": 12.944794,
+      "lng": 77.617255,
+      "source": "OpenStreetMap",
+      "node_id": 1513,
+      "node_name": "1st_Cross_Road_11",
+      "snap_m": 16.7
+    },
+    {
+      "name": "Dba Reddy Janasangha Koramangala",
+      "category": "school_college",
+      "lat": 12.928966,
+      "lng": 77.624038,
+      "source": "OpenStreetMap",
+      "node_id": 199,
+      "node_name": "16th_Main_Road_&_5th_Cross_Road",
+      "snap_m": 41.9
+    },
+    {
+      "name": "Chinmaya Vidyalaya, Koramangala",
+      "category": "school_college",
+      "lat": 12.935018,
+      "lng": 77.62768,
+      "source": "OpenStreetMap",
+      "node_id": 232,
+      "node_name": "15th_Main_Road_&_5th_Cross_Road_3",
+      "snap_m": 37.5
+    },
+    {
+      "name": "Kaveri Convent HPS Madivala",
+      "category": "school_college",
+      "lat": 12.920783,
+      "lng": 77.619781,
+      "source": "OpenStreetMap",
+      "node_id": 3283,
+      "node_name": "node_3283",
+      "snap_m": 22.4
+    },
+    {
+      "name": "Khalsa Public LPS Madivala",
+      "category": "school_college",
+      "lat": 12.923379,
+      "lng": 77.618714,
+      "source": "OpenStreetMap",
+      "node_id": 1303,
+      "node_name": "Hosur_Road_&_Madiwala_Underpass",
+      "snap_m": 20.2
+    },
+    {
+      "name": "New Christ Convent HPS Madival",
+      "category": "school_college",
+      "lat": 12.920359,
+      "lng": 77.617305,
+      "source": "OpenStreetMap",
+      "node_id": 3551,
+      "node_name": "node_3551",
+      "snap_m": 24.8
+    },
+    {
+      "name": "Unnamed school_college",
+      "category": "school_college",
+      "lat": 12.917658,
+      "lng": 77.63685,
+      "source": "OpenStreetMap",
+      "node_id": 1609,
+      "node_name": "6th_Cross_Road_&_5th_Cross_Road_2",
+      "snap_m": 39.3
+    },
+    {
+      "name": "Goldwyn Memorial Pub Sch Jakka, Madiwala",
+      "category": "school_college",
+      "lat": 12.923222,
+      "lng": 77.636471,
+      "source": "OpenStreetMap",
+      "node_id": 1890,
+      "node_name": "1st_Main_Road_&_5th_Cross_Road",
+      "snap_m": 36.4
+    },
+    {
+      "name": "Aditya Venkatapura, Madiwala",
+      "category": "school_college",
+      "lat": 12.917305,
+      "lng": 77.633023,
+      "source": "OpenStreetMap",
+      "node_id": 2343,
+      "node_name": "4th_Avenue_&_5th_Main_Road_2",
+      "snap_m": 26.1
+    },
+    {
+      "name": "Krupanidhi HS",
+      "category": "school_college",
+      "lat": 12.921088,
+      "lng": 77.618841,
+      "source": "OpenStreetMap",
+      "node_id": 942,
+      "node_name": "VP_Road",
+      "snap_m": 39.4
+    },
+    {
+      "name": "Carmel Garden Public School",
+      "category": "school_college",
+      "lat": 12.917281,
+      "lng": 77.631949,
+      "source": "OpenStreetMap",
+      "node_id": 1308,
+      "node_name": "5th_Main_Road_&_5th_Avenue",
+      "snap_m": 23.0
+    },
+    {
+      "name": "GLPS Mestri Palya",
+      "category": "school_college",
+      "lat": 12.933105,
+      "lng": 77.62526,
+      "source": "OpenStreetMap",
+      "node_id": 2286,
+      "node_name": "16th_B_Main_Road_2",
+      "snap_m": 20.7
+    },
+    {
+      "name": "GLPS Sheenivagilu",
+      "category": "school_college",
+      "lat": 12.937143,
+      "lng": 77.632974,
+      "source": "OpenStreetMap",
+      "node_id": 2829,
+      "node_name": "node_2829",
+      "snap_m": 5.0
+    },
+    {
+      "name": "Modern HPS Eegipura",
+      "category": "school_college",
+      "lat": 12.941716,
+      "lng": 77.630964,
+      "source": "OpenStreetMap",
+      "node_id": 3035,
+      "node_name": "node_3035",
+      "snap_m": 32.1
+    },
+    {
+      "name": "Patriyot Vidyanikethan LPS",
+      "category": "school_college",
+      "lat": 12.937247,
+      "lng": 77.63307,
+      "source": "OpenStreetMap",
+      "node_id": 2829,
+      "node_name": "node_2829",
+      "snap_m": 10.7
+    },
+    {
+      "name": "Seema HPS Eegipura W No 68",
+      "category": "school_college",
+      "lat": 12.926177,
+      "lng": 77.636179,
+      "source": "OpenStreetMap",
+      "node_id": 176,
+      "node_name": "2nd_Cross_Road_&_3rd_Main_Road_2",
+      "snap_m": 50.3
+    },
+    {
+      "name": "St Frances Icse School Koramangala",
+      "category": "school_college",
+      "lat": 12.924867,
+      "lng": 77.629282,
+      "source": "OpenStreetMap",
+      "node_id": 695,
+      "node_name": "Sarjapur_Road_&_Sarjapura_Road",
+      "snap_m": 80.9
+    },
+    {
+      "name": "GHS Ejipura",
+      "category": "school_college",
+      "lat": 12.944778,
+      "lng": 77.628804,
+      "source": "OpenStreetMap",
+      "node_id": 4084,
+      "node_name": "Sri_Rama_Temple_Road_21",
+      "snap_m": 11.3
+    },
+    {
+      "name": "Chinmaya Vidya Kendra HPS",
+      "category": "school_college",
+      "lat": 12.940132,
+      "lng": 77.630641,
+      "source": "OpenStreetMap",
+      "node_id": 2198,
+      "node_name": "3rd_Cross_Road_15",
+      "snap_m": 5.9
+    },
+    {
+      "name": "Kidzee Pre School",
+      "category": "school_college",
+      "lat": 12.900366,
+      "lng": 77.639798,
+      "source": "OpenStreetMap",
+      "node_id": 2992,
+      "node_name": "4th_Cross_Road_25",
+      "snap_m": 57.8
+    },
+    {
+      "name": "DBM & RJS School",
+      "category": "school_college",
+      "lat": 12.929148,
+      "lng": 77.624079,
+      "source": "OpenStreetMap",
+      "node_id": 202,
+      "node_name": "16th_Main_Road_&_6th_Cross_Road",
+      "snap_m": 32.3
+    },
+    {
+      "name": "Shubhodhini English Medium High School",
+      "category": "school_college",
+      "lat": 12.900981,
+      "lng": 77.640057,
+      "source": "OpenStreetMap",
+      "node_id": 2293,
+      "node_name": "4th_Cross_Road_12",
+      "snap_m": 15.1
+    },
+    {
+      "name": "RJS Polytechnic",
+      "category": "school_college",
+      "lat": 12.929071,
+      "lng": 77.623854,
+      "source": "OpenStreetMap",
+      "node_id": 210,
+      "node_name": "5th_Cross_Road_&_Sarjapura_Road",
+      "snap_m": 39.0
+    },
+    {
+      "name": "St. John's Medical College",
+      "category": "school_college",
+      "lat": 12.929587,
+      "lng": 77.617765,
+      "source": "OpenStreetMap",
+      "node_id": 1081,
+      "node_name": "Sarjapura_Road_2",
+      "snap_m": 171.6
+    },
+    {
+      "name": "Gnan Shrishti School of Excellence",
+      "category": "school_college",
+      "lat": 12.912369,
+      "lng": 77.645321,
+      "source": "OpenStreetMap",
+      "node_id": 3846,
+      "node_name": "17th_Cross_Road_7",
+      "snap_m": 31.4
+    },
+    {
+      "name": "Jyoti Nivas Women's College",
+      "category": "school_college",
+      "lat": 12.93285,
+      "lng": 77.616532,
+      "source": "OpenStreetMap",
+      "node_id": 11,
+      "node_name": "1st_A_Cross_Road_&_17th_Main_Road",
+      "snap_m": 134.0
+    },
+    {
+      "name": "Bethany High School",
+      "category": "school_college",
+      "lat": 12.940644,
+      "lng": 77.620941,
+      "source": "OpenStreetMap",
+      "node_id": 1491,
+      "node_name": "80_Feet_Road_&_3rd_Cross_Road_2",
+      "snap_m": 66.7
+    },
+    {
+      "name": "Vidhya Bharathi College",
+      "category": "school_college",
+      "lat": 12.916722,
+      "lng": 77.634562,
+      "source": "OpenStreetMap",
+      "node_id": 3732,
+      "node_name": "node_3732",
+      "snap_m": 38.9
+    },
+    {
+      "name": "St. Francis College",
+      "category": "school_college",
+      "lat": 12.92631,
+      "lng": 77.629587,
+      "source": "OpenStreetMap",
+      "node_id": 25,
+      "node_name": "3rd_Cross_Road_&_8th_Main_Road",
+      "snap_m": 98.1
+    },
+    {
+      "name": "Krupanidhi College",
+      "category": "school_college",
+      "lat": 12.923844,
+      "lng": 77.629312,
+      "source": "OpenStreetMap",
+      "node_id": 23,
+      "node_name": "Sarjapura_Road_&_Madiwala_Sarjapura_Road",
+      "snap_m": 59.0
+    },
+    {
+      "name": "Vemana Institute of Technology",
+      "category": "school_college",
+      "lat": 12.929612,
+      "lng": 77.62258,
+      "source": "OpenStreetMap",
+      "node_id": 204,
+      "node_name": "6th_Cross_Road_&_6th_A_Cross_Road",
+      "snap_m": 45.5
+    },
+    {
+      "name": "RJS Institute of Management Studies",
+      "category": "school_college",
+      "lat": 12.929462,
+      "lng": 77.623005,
+      "source": "OpenStreetMap",
+      "node_id": 211,
+      "node_name": "5th_Cross_Road_&_18th_Main_Road",
+      "snap_m": 54.7
+    },
+    {
+      "name": "National Institute of Fashion Technology",
+      "category": "school_college",
+      "lat": 12.911976,
+      "lng": 77.652725,
+      "source": "OpenStreetMap",
+      "node_id": 2135,
+      "node_name": "29th_Main_Road_&_18th_Cross_Road",
+      "snap_m": 68.5
+    },
+    {
+      "name": "National Public School HSR",
+      "category": "school_college",
+      "lat": 12.916523,
+      "lng": 77.643023,
+      "source": "OpenStreetMap",
+      "node_id": 2384,
+      "node_name": "11th_Cross_Road_&_17th_A_Main_Road",
+      "snap_m": 79.1
+    },
+    {
+      "name": "Oxford Management College",
+      "category": "school_college",
+      "lat": 12.915924,
+      "lng": 77.642875,
+      "source": "OpenStreetMap",
+      "node_id": 129,
+      "node_name": "12th_Cross_Road_3",
+      "snap_m": 69.0
+    },
+    {
+      "name": "Shakuntala Devi International Institute of Management Sciences and PreUniversity",
+      "category": "school_college",
+      "lat": 12.916559,
+      "lng": 77.642572,
+      "source": "OpenStreetMap",
+      "node_id": 135,
+      "node_name": "11th_Cross_Road",
+      "snap_m": 79.7
+    },
+    {
+      "name": "Lawerence School",
+      "category": "school_college",
+      "lat": 12.913746,
+      "lng": 77.634984,
+      "source": "OpenStreetMap",
+      "node_id": 299,
+      "node_name": "9th_Main_Road_&_15th_Cross_Road",
+      "snap_m": 46.3
+    },
+    {
+      "name": "JSS EHPS School",
+      "category": "school_college",
+      "lat": 12.914985,
+      "lng": 77.637483,
+      "source": "OpenStreetMap",
+      "node_id": 283,
+      "node_name": "12th_Main_Road_&_14th_Cross_Road",
+      "snap_m": 69.0
+    },
+    {
+      "name": "Cambridge Public School, BBMP Agara",
+      "category": "school_college",
+      "lat": 12.918512,
+      "lng": 77.647383,
+      "source": "OpenStreetMap",
+      "node_id": 3121,
+      "node_name": "9th_Cross_Road_2",
+      "snap_m": 24.8
+    },
+    {
+      "name": "Freedom International School",
+      "category": "school_college",
+      "lat": 12.916471,
+      "lng": 77.642113,
+      "source": "OpenStreetMap",
+      "node_id": 135,
+      "node_name": "11th_Cross_Road",
+      "snap_m": 94.1
+    },
+    {
+      "name": "Sri Chaitanya School",
+      "category": "school_college",
+      "lat": 12.905029,
+      "lng": 77.645889,
+      "source": "OpenStreetMap",
+      "node_id": 3614,
+      "node_name": "node_3614",
+      "snap_m": 61.3
+    },
+    {
+      "name": "Government High School Agara",
+      "category": "school_college",
+      "lat": 12.923181,
+      "lng": 77.650156,
+      "source": "OpenStreetMap",
+      "node_id": 3799,
+      "node_name": "24th_Main_Road_28",
+      "snap_m": 60.2
+    },
+    {
+      "name": "Government High School",
+      "category": "school_college",
+      "lat": 12.944739,
+      "lng": 77.628825,
+      "source": "OpenStreetMap",
+      "node_id": 4084,
+      "node_name": "Sri_Rama_Temple_Road_21",
+      "snap_m": 12.3
+    },
+    {
+      "name": "Oxford College",
+      "category": "school_college",
+      "lat": 12.901063,
+      "lng": 77.630784,
+      "source": "OpenStreetMap",
+      "node_id": 3995,
+      "node_name": "node_3995",
+      "snap_m": 162.7
+    },
+    {
+      "name": "Government Higher Primary School",
+      "category": "school_college",
+      "lat": 12.944762,
+      "lng": 77.629666,
+      "source": "OpenStreetMap",
+      "node_id": 3039,
+      "node_name": "node_3039",
+      "snap_m": 26.3
+    },
+    {
+      "name": "St. Francis Composite PU College",
+      "category": "school_college",
+      "lat": 12.927088,
+      "lng": 77.630167,
+      "source": "OpenStreetMap",
+      "node_id": 2340,
+      "node_name": "8A_Main_Road_&_8th_A_Main_Road",
+      "snap_m": 104.0
+    },
+    {
+      "name": "Unnamed school_college",
+      "category": "school_college",
+      "lat": 12.929397,
+      "lng": 77.623123,
+      "source": "OpenStreetMap",
+      "node_id": 211,
+      "node_name": "5th_Cross_Road_&_18th_Main_Road",
+      "snap_m": 45.4
+    },
+    {
+      "name": "Government First Grade College",
+      "category": "school_college",
+      "lat": 12.914742,
+      "lng": 77.650564,
+      "source": "OpenStreetMap",
+      "node_id": 392,
+      "node_name": "14A_Cross_Road_2",
+      "snap_m": 51.2
+    },
+    {
+      "name": "Cambridge School ICSE",
+      "category": "school_college",
+      "lat": 12.907875,
+      "lng": 77.645233,
+      "source": "OpenStreetMap",
+      "node_id": 2567,
+      "node_name": "node_2567",
+      "snap_m": 46.5
+    },
+    {
+      "name": "Saint Francis School",
+      "category": "school_college",
+      "lat": 12.924922,
+      "lng": 77.629248,
+      "source": "OpenStreetMap",
+      "node_id": 695,
+      "node_name": "Sarjapur_Road_&_Sarjapura_Road",
+      "snap_m": 84.6
+    },
+    {
+      "name": "Government Model Primary School",
+      "category": "school_college",
+      "lat": 12.921967,
+      "lng": 77.621019,
+      "source": "OpenStreetMap",
+      "node_id": 2079,
+      "node_name": "node_2079",
+      "snap_m": 25.9
+    },
+    {
+      "name": "Unnamed school_college",
+      "category": "school_college",
+      "lat": 12.905816,
+      "lng": 77.641525,
+      "source": "OpenStreetMap",
+      "node_id": 1731,
+      "node_name": "17th_Main_Road_&_26th_Cross_Road",
+      "snap_m": 36.0
+    },
+    {
+      "name": "Everest High School",
+      "category": "school_college",
+      "lat": 12.940482,
+      "lng": 77.627554,
+      "source": "OpenStreetMap",
+      "node_id": 4088,
+      "node_name": "node_4088",
+      "snap_m": 16.8
+    },
+    {
+      "name": "PNS School",
+      "category": "school_college",
+      "lat": 12.938067,
+      "lng": 77.619149,
+      "source": "OpenStreetMap",
+      "node_id": 760,
+      "node_name": "19th_Main_Road_&_1st_Cross_Road",
+      "snap_m": 36.4
+    },
+    {
+      "name": "Unnamed school_college",
+      "category": "school_college",
+      "lat": 12.901368,
+      "lng": 77.647766,
+      "source": "OpenStreetMap",
+      "node_id": 3793,
+      "node_name": "24th_Main_Road_27",
+      "snap_m": 94.7
+    },
+    {
+      "name": "Unnamed school_college",
+      "category": "school_college",
+      "lat": 12.903059,
+      "lng": 77.636931,
+      "source": "OpenStreetMap",
+      "node_id": 3492,
+      "node_name": "node_3492",
+      "snap_m": 43.4
+    },
+    {
+      "name": "St. Mira's School",
+      "category": "school_college",
+      "lat": 12.916815,
+      "lng": 77.619941,
+      "source": "OpenStreetMap",
+      "node_id": 4162,
+      "node_name": "36th_Main_Road_&_Ramp_to_Hosur_road_joining_Ragi",
+      "snap_m": 29.9
+    },
+    {
+      "name": "ICAT Design & Media College",
+      "category": "school_college",
+      "lat": 12.903675,
+      "lng": 77.630289,
+      "source": "OpenStreetMap",
+      "node_id": 4056,
+      "node_name": "node_4056",
+      "snap_m": 47.5
+    },
+    {
+      "name": "Grammer Public HPS Venkarapura, Madiwala",
+      "category": "school_college",
+      "lat": 12.919472,
+      "lng": 77.632492,
+      "source": "OpenStreetMap",
+      "node_id": 1799,
+      "node_name": "Venkatapura_Main_Road_&_10th_Cross_Road",
+      "snap_m": 26.6
+    },
+    {
+      "name": "Government Higher Primary School Jakkasandra",
+      "category": "school_college",
+      "lat": 12.924998,
+      "lng": 77.636898,
+      "source": "OpenStreetMap",
+      "node_id": 1105,
+      "node_name": "1st_Main_Road_&_Sarjapura_Road",
+      "snap_m": 32.9
+    },
+    {
+      "name": "New Baldwin international school",
+      "category": "school_college",
+      "lat": 12.905486,
+      "lng": 77.650403,
+      "source": "OpenStreetMap",
+      "node_id": 625,
+      "node_name": "26th_Cross_Road_&_26th_Main_Road",
+      "snap_m": 44.6
+    },
+    {
+      "name": "Bethany Special School",
+      "category": "school_college",
+      "lat": 12.931855,
+      "lng": 77.633728,
+      "source": "OpenStreetMap",
+      "node_id": 265,
+      "node_name": "Temple_Trees_Road_&_1st_Main_Road",
+      "snap_m": 38.5
+    },
+    {
+      "name": "Unnamed emergency_service",
+      "category": "emergency_service",
+      "lat": 12.908174,
+      "lng": 77.636833,
+      "source": "OpenStreetMap",
+      "node_id": 2039,
+      "node_name": "node_2039",
+      "snap_m": 23.2
+    },
+    {
+      "name": "Madiwala Traffic Police Station",
+      "category": "emergency_service",
+      "lat": 12.921012,
+      "lng": 77.62067,
+      "source": "OpenStreetMap",
+      "node_id": 3714,
+      "node_name": "Madiwala_Sarjapura_Road_&_Hosur_Road",
+      "snap_m": 33.0
+    },
+    {
+      "name": "HSR Police station",
+      "category": "emergency_service",
+      "lat": 12.920181,
+      "lng": 77.651292,
+      "source": "OpenStreetMap",
+      "node_id": 563,
+      "node_name": "27th_Main_Road_&_4th_Cross_Road",
+      "snap_m": 56.7
+    },
+    {
+      "name": "Koramangala Police Station",
+      "category": "emergency_service",
+      "lat": 12.941108,
+      "lng": 77.621418,
+      "source": "OpenStreetMap",
+      "node_id": 3945,
+      "node_name": "80_Feet_Road_17",
+      "snap_m": 33.8
+    },
+    {
+      "name": "Unnamed helipad",
+      "category": "helipad",
+      "lat": 12.900663,
+      "lng": 77.628393,
+      "source": "OpenStreetMap",
+      "node_id": 3356,
+      "node_name": "node_3356",
+      "snap_m": 94.9
+    },
+    {
+      "name": "Unnamed helipad",
+      "category": "helipad",
+      "lat": 12.901665,
+      "lng": 77.630011,
+      "source": "OpenStreetMap",
+      "node_id": 3995,
+      "node_name": "node_3995",
+      "snap_m": 152.2
+    },
+    {
+      "name": "Unnamed helipad",
+      "category": "helipad",
+      "lat": 12.901537,
+      "lng": 77.629732,
+      "source": "OpenStreetMap",
+      "node_id": 3252,
+      "node_name": "node_3252",
+      "snap_m": 172.7
+    }
+  ]
+}

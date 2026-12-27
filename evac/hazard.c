@@ -7,6 +7,9 @@
  * Directional on purpose: u->v and v->u get different times. */
 static double flood_edge_time(const Graph *g, int u, const Edge *e)
 {
+    if (e->length_m <= 0.0) {
+        return 0.0;
+    }
     double dz    = g->nodes[e->to].elev - g->nodes[u].elev;
     double slope = dz / e->length_m;
     double mult  = 1.0 - SLOPE_K * slope;
@@ -40,9 +43,6 @@ void compute_flood_times(const Graph *g, const int *sources, int ns,
     while (!heap_empty(&h)) {
         int u = heap_pop_min(&h);
         for (Edge *e = g->adj[u]; e; e = e->next) {
-            if (e->blocked) {
-                continue;
-            }
             double nt = flood_time[u] + flood_edge_time(g, u, e);
             if (nt < flood_time[e->to]) {
                 flood_time[e->to] = nt;

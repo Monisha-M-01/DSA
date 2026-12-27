@@ -1,12 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useEvac } from '../App';
+import { hasActiveFlood, useEvac } from '../App';
 
 const CHIPS = [
-  { label: 'Now', val: 0 },
-  { label: '+15', val: 15 },
+  { label: 'NOW', val: 0 },
   { label: '+30', val: 30 },
   { label: '+60', val: 60 },
 ];
+
+function getActivePresetLabel(activePreset) {
+  if (!activePreset) return null;
+  const raw = String(activePreset).split('|')[0];
+  if (!raw) return null;
+  return raw[0].toUpperCase() + raw.slice(1);
+}
+
+function computeRouteStatus(state) {
+  if (!state.plan) return null;
+  const airlift = Boolean(state.fromZone && state.plan.airlift?.includes(state.fromZone));
+  if (airlift) {
+    return {
+      tone: 'red',
+      label: 'No safe ground route available',
+      reason: 'All roads to reachable shelters are flooded at this forecast time.',
+    };
+  }
+  const cur =
+    state.plan.routes?.find((r) => r.from === state.fromZone) || state.plan.routes?.[0] || null;
+  if (!cur) return null;
+  const base = state.baselineRoute;
+  if (base && base.from === cur.from) {
+    const basePath = (base.path || []).join(',');
+    const curPath = (cur.path || []).join(',');
+    if (basePath !== curPath || base.to_shelter !== cur.to_shelter) {
+      return {
+        tone: 'amber',
+        label: 'Alternative route recommended',
+        reason: 'Original route became flooded or unsafe; rerouted around hazard.',
+      };
+    }
+  }
+  return {
+    tone: 'green',
+    label: 'Original route remains safe',
+    reason:
+      cur.slack_min !== null && cur.slack_min !== undefined
+        ? `Minimum route safety margin: ${Math.max(0, Math.round(cur.slack_min))} min.`
+        : 'No active flood intersects this route.',
+  };
+}
 
 function useAnimatedTime(stateTime, dispatch, onManualInteract) {
   const animRef = useRef(0);
@@ -75,36 +116,63 @@ function useAnimatedTime(stateTime, dispatch, onManualInteract) {
 }
 
 export function TimelineSheetRow() {
-  const { state, dispatch } = useEvac();
-  const hasFlood = state.floods.length > 0 || Boolean(state.plan?.flood_times);
-  const { onChipClick, onScrubStart, onScrubChange, onScrubEnd } = useAnimatedTime(
+  const { state, dispatch, selectForecastOffset } = useEvac();
+  const hasFlood = hasActiveFlood(state.floods, state.plan?.flood_times, state.blockedEdges);
+  const { cancelAnim, onScrubStart, onScrubChange, onScrubEnd } = useAnimatedTime(
     state.time,
     dispatch
   );
 
+  useEffect(() => {
+    cancelAnim();
+  }, [state.timeOffset, cancelAnim]);
+
   if (!hasFlood && state.uiMode === 'evacuee') return null;
 
+  const forecastOffsetMinutes = Math.round(state.timeOffset + state.time);
+  const presetLabel = getActivePresetLabel(state.activePreset);
+  const routeStatus = computeRouteStatus(state);
+  const isDark = state.theme === 'dark';
+
   return (
-    <div className="rounded-xl border border-slate-700/70 bg-slate-800/70 p-2.5">
+    <div
+      className={`rounded-xl border p-2.5 ${isDark ? 'border-slate-700/70 bg-slate-800/70' : 'border-slate-200 bg-slate-100/90'
+        }`}
+    >
+      {routeStatus && (
+        <div
+          className={`mb-2 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${routeStatus.tone === 'red'
+            ? 'bg-red-500/20 text-red-400'
+            : routeStatus.tone === 'amber'
+              ? 'bg-amber-500/20 text-amber-400'
+              : 'bg-emerald-500/15 text-emerald-500'
+            }`}
+        >
+          {routeStatus.label}
+        </div>
+      )}
       <div className="mb-2 flex items-center justify-between gap-1.5">
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           {CHIPS.map((c) => (
             <button
               key={c.val}
               type="button"
-              onClick={() => onChipClick(c.val)}
-              className={`min-h-[32px] rounded-lg px-2 text-[11px] font-semibold transition ${
-                Math.abs(state.time - c.val) < 1
+              onClick={() => selectForecastOffset(c.val)}
+              className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold transition ${
+                state.time === 0 && state.timeOffset === c.val
                   ? 'bg-[#1A73E8] text-white'
-                  : 'bg-slate-900/70 text-slate-300'
+                  : isDark
+                    ? 'bg-slate-900/70 text-slate-300'
+                    : 'bg-white text-slate-700 border border-slate-300'
               }`}
             >
               {c.label}
             </button>
           ))}
         </div>
-        <span className="font-mono text-[11px] font-bold text-cyan-300">
-          +{(state.timeOffset + state.time).toFixed(0)}m
+        <span className="font-mono text-[11px] font-bold text-cyan-500">
+          {presetLabel ? `${presetLabel} · ` : ''}
+          {forecastOffsetMinutes <= 0 ? 'NOW' : `+${forecastOffsetMinutes}m`}
         </span>
       </div>
       <input
@@ -123,14 +191,18 @@ export function TimelineSheetRow() {
 }
 
 export default function Timeline() {
-  const { state, dispatch, layoutMode, tabletCollapsed, sheetSnap } = useEvac();
+  const { state, dispatch, selectForecastOffset, layoutMode, tabletCollapsed } = useEvac();
   const isCommand = state.uiMode === 'command';
-  const hasFlood = state.floods.length > 0 || Boolean(state.plan?.flood_times);
+  const hasFlood = hasActiveFlood(state.floods, state.plan?.flood_times, state.blockedEdges);
 
   const [expanded, setExpanded] = useState(() => isCommand);
+  const [prevIsCommand, setPrevIsCommand] = useState(isCommand);
   const idleTimerRef = useRef(null);
-  const sweepRef = useRef(0);
-  const lastSweepRef = useRef(0);
+
+  if (prevIsCommand !== isCommand) {
+    setPrevIsCommand(isCommand);
+    setExpanded(isCommand);
+  }
 
   const resetIdleTimer = useCallback(() => {
     clearTimeout(idleTimerRef.current);
@@ -141,12 +213,11 @@ export default function Timeline() {
     }
   }, [isCommand]);
 
-  const { scrubbingRef, cancelAnim, onChipClick, onScrubStart, onScrubChange, onScrubEnd } =
+  const { cancelAnim, onScrubStart, onScrubChange, onScrubEnd } =
     useAnimatedTime(state.time, dispatch, resetIdleTimer);
 
-  // Sync default expansion when switching Evacuee <-> Command
+  // Clear idle timer when switching Evacuee <-> Command
   useEffect(() => {
-    setExpanded(isCommand);
     clearTimeout(idleTimerRef.current);
   }, [isCommand]);
 
@@ -164,84 +235,43 @@ export default function Timeline() {
     return () => clearTimeout(idleTimerRef.current);
   }, [expanded, isCommand, resetIdleTimer]);
 
-  // One-time ~4s preview sweep (Now -> +30 min -> Now) on "Evacuate me"
+  // Cancel any in-flight slider animation when forecast baseline changes (NOW / +30 / +60 / Next Hour / Reset)
   useEffect(() => {
-    if (
-      state.previewSweepTrigger === 0 ||
-      state.previewSweepTrigger === lastSweepRef.current ||
-      !hasFlood ||
-      scrubbingRef.current
-    ) {
-      return;
-    }
-    lastSweepRef.current = state.previewSweepTrigger;
     cancelAnim();
-    if (sweepRef.current) cancelAnimationFrame(sweepRef.current);
-
-    const t0 = performance.now();
-    const fwdMs = 2600;
-    const backMs = 1400;
-    const step = (now) => {
-      if (scrubbingRef.current) {
-        sweepRef.current = 0;
-        return;
-      }
-      const el = now - t0;
-      if (el < fwdMs) {
-        const p = el / fwdMs;
-        const ease = 1 - Math.pow(1 - p, 2);
-        dispatch({ type: 'SET_TIME', time: Math.round(30 * ease * 2) / 2 });
-        sweepRef.current = requestAnimationFrame(step);
-      } else if (el < fwdMs + backMs) {
-        const p = (el - fwdMs) / backMs;
-        const ease = p * p * (3 - 2 * p);
-        dispatch({ type: 'SET_TIME', time: Math.round(30 * (1 - ease) * 2) / 2 });
-        sweepRef.current = requestAnimationFrame(step);
-      } else {
-        dispatch({ type: 'SET_TIME', time: 0 });
-        sweepRef.current = 0;
-      }
-    };
-    sweepRef.current = requestAnimationFrame(step);
-    return () => {
-      if (sweepRef.current) cancelAnimationFrame(sweepRef.current);
-    };
-  }, [state.previewSweepTrigger, hasFlood, dispatch, cancelAnim, scrubbingRef]);
+  }, [state.timeOffset, cancelAnim]);
 
   // Hide completely in Evacuee View when no flood is active
   if (!isCommand && !hasFlood) {
     return null;
   }
 
-  const timeLabel =
-    state.timeOffset + state.time <= 0.1
-      ? 'Now · +0 min'
-      : `Now · +${(state.timeOffset + state.time).toFixed(0)} min`;
+  const forecastOffsetMinutes = Math.round(state.timeOffset + state.time);
+  const presetLabel = getActivePresetLabel(state.activePreset);
+  const routeStatus = computeRouteStatus(state);
+  const isDark = state.theme === 'dark';
+  const timeLabel = `${presetLabel ? `${presetLabel} · ` : ''}${
+    forecastOffsetMinutes <= 0
+      ? 'NOW · +0 min'
+      : `T+${forecastOffsetMinutes} min`
+  }`;
 
-  // Phone layout: no separate scrubber bar; only floating pill above sheet when not at peek
+  // Phone portrait: hide floating pill above sheet so it never overlaps map pins
   if (layoutMode === 'phone') {
-    if (sheetSnap === 'peek' || !hasFlood) return null;
-    const offset = sheetSnap === 'full' ? '88dvh' : '50dvh';
-    return (
-      <div
-        style={{ bottom: `calc(${offset} + 10px)` }}
-        className="fixed left-1/2 z-20 -translate-x-1/2 rounded-full border border-slate-700/80 bg-slate-900/90 px-3.5 py-1.5 font-mono text-xs font-bold text-cyan-300 shadow-lg backdrop-blur-md"
-      >
-        {timeLabel}
-      </div>
-    );
+    return null;
   }
 
   // Shared CSS variable for bottom offset & clear of sidebar/right controls
   const bottomVar = layoutMode === 'phone-landscape' ? '8px' : '16px';
   const leftBound =
     layoutMode === 'desktop'
-      ? 'left-[504px]'
-      : layoutMode === 'tablet'
       ? tabletCollapsed
         ? 'left-4'
-        : 'left-[364px]'
-      : 'left-[316px]';
+        : 'left-[384px]'
+      : layoutMode === 'tablet'
+        ? tabletCollapsed
+          ? 'left-4'
+          : 'left-[344px]'
+        : 'left-[308px]';
 
   if (!expanded) {
     return (
@@ -266,9 +296,33 @@ export default function Timeline() {
   return (
     <div
       style={{ '--timeline-bottom': bottomVar, bottom: 'var(--timeline-bottom)' }}
-      className={`pointer-events-none fixed right-[92px] z-20 flex justify-center ${leftBound}`}
+      className={`pointer-events-none fixed right-[92px] z-20 flex flex-col items-center gap-1.5 ${leftBound}`}
     >
-      <div className="pointer-events-auto flex max-h-[48px] w-full max-w-xl items-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/92 px-3 py-1.5 text-slate-100 shadow-xl backdrop-blur-md">
+      {routeStatus && (
+        <div
+          title={routeStatus.reason}
+          className={`pointer-events-auto rounded-full border px-3 py-0.5 text-[10.5px] font-semibold shadow-sm backdrop-blur-md ${routeStatus.tone === 'red'
+            ? isDark
+              ? 'border-red-500/50 bg-red-950/90 text-red-200'
+              : 'border-red-300 bg-red-50 text-red-700'
+            : routeStatus.tone === 'amber'
+              ? isDark
+                ? 'border-amber-500/50 bg-amber-950/90 text-amber-200'
+                : 'border-amber-300 bg-amber-50 text-amber-800'
+              : isDark
+                ? 'border-emerald-500/40 bg-emerald-950/85 text-emerald-200'
+                : 'border-emerald-300 bg-emerald-50 text-emerald-700'
+            }`}
+        >
+          {routeStatus.label}
+        </div>
+      )}
+      <div
+        className={`pointer-events-auto flex max-h-[48px] w-full max-w-2xl items-center gap-2 rounded-2xl border px-3 py-1.5 shadow-xl backdrop-blur-md ${isDark
+          ? 'border-slate-700/80 bg-slate-900/92 text-slate-100'
+          : 'border-slate-300 bg-white/95 text-slate-900'
+          }`}
+      >
         <button
           type="button"
           onClick={() => {
@@ -276,7 +330,7 @@ export default function Timeline() {
             dispatch({ type: 'TOGGLE_PLAY' });
           }}
           title={state.playing ? 'Pause' : 'Play'}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1A73E8] text-[11px] font-bold text-white transition hover:bg-[#1557B0]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-600 text-[10px] font-bold text-white transition hover:bg-teal-700"
         >
           {state.playing ? '❚❚' : '▶'}
         </button>
@@ -286,11 +340,16 @@ export default function Timeline() {
             <button
               key={c.val}
               type="button"
-              onClick={() => onChipClick(c.val)}
-              className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
-                Math.abs(state.time - c.val) < 1
-                  ? 'bg-[#1A73E8] text-white'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              onClick={() => {
+                resetIdleTimer();
+                selectForecastOffset(c.val);
+              }}
+              className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold transition ${
+                state.time === 0 && state.timeOffset === c.val
+                  ? 'bg-teal-600 text-white'
+                  : isDark
+                    ? 'bg-[#1f2630] text-[#c9d1d9] hover:bg-[#30363d]'
+                    : 'bg-[#f6f8fa] text-[#24292f] hover:bg-[#eaeef2]'
               }`}
             >
               {c.label}
@@ -307,18 +366,23 @@ export default function Timeline() {
           onPointerDown={onScrubStart}
           onPointerUp={onScrubEnd}
           onChange={onScrubChange}
-          className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[#1A73E8]"
+          className="h-1.5 min-w-0 flex-1 cursor-pointer accent-teal-600"
         />
 
-        <span className="min-w-[54px] text-right font-mono text-[11px] font-bold text-cyan-300">
-          +{(state.timeOffset + state.time).toFixed(0)}m
+        <span className="min-w-[68px] text-right font-mono text-[11px] font-bold text-cyan-500">
+          {forecastOffsetMinutes <= 0 ? 'NOW' : `+${forecastOffsetMinutes}m`}
+          {presetLabel && (
+            <span className="block text-[8.5px] leading-none font-medium opacity-75">
+              {presetLabel}
+            </span>
+          )}
         </span>
 
         <button
           type="button"
           onClick={() => setExpanded(false)}
           title="Collapse timeline"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs opacity-70 hover:bg-slate-500/20 hover:opacity-100"
         >
           ▾
         </button>

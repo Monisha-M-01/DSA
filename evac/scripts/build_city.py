@@ -19,11 +19,12 @@ CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "elev_cach
 OUT_MAP = os.path.join(BASE_DIR, "city_map.txt")
 OUT_GEOM = os.path.join(BASE_DIR, "city_geometry.json")
 
-# ~3km x 3km bbox covering Silk Board, Koramangala, HSR Layout, and Bellandur edge
-SOUTH, NORTH = 12.909, 12.936
-WEST, EAST = 77.624, 77.654
+# ~5km x 5km bbox centered on Silk Board / Koramangala / HSR Layout / Bellandur edge
+# Center: (12.9225, 77.6390) -> ~4.97 km N-S x ~4.99 km E-W
+SOUTH, NORTH = 12.900, 12.945
+WEST, EAST = 77.616, 77.662
 CENTER_LAT, CENTER_LNG = (SOUTH + NORTH) / 2.0, (WEST + EAST) / 2.0
-MAX_NODES = 1500
+MAX_NODES = None  # No arbitrary truncation; keep full largest connected component
 
 SPEED_BY_CLASS = {
     "motorway": 60.0,
@@ -100,12 +101,13 @@ def download_graph():
             polyline=coords,
         )
 
-    # Keep largest connected component
+    # Keep largest connected component (bidirectional simple graph, no duplicate edges)
+    num_cc = nx.number_connected_components(U)
     largest_cc = max(nx.connected_components(U), key=len)
     U = U.subgraph(largest_cc).copy()
 
-    # Cap at MAX_NODES if larger by keeping nodes closest to bbox center
-    if U.number_of_nodes() > MAX_NODES:
+    # Optional node cap only if explicitly configured
+    if MAX_NODES is not None and U.number_of_nodes() > MAX_NODES:
         ranked = sorted(
             U.nodes(),
             key=lambda n: (U.nodes[n]["y"] - CENTER_LAT) ** 2 + (U.nodes[n]["x"] - CENTER_LNG) ** 2,
@@ -115,7 +117,10 @@ def download_graph():
         largest_cc = max(nx.connected_components(U), key=len)
         U = U.subgraph(largest_cc).copy()
 
-    print(f"Simplified connected graph: {U.number_of_nodes()} nodes, {U.number_of_edges()} edges")
+    print(
+        f"Simplified connected graph: {U.number_of_nodes()} nodes, {U.number_of_edges()} edges "
+        f"(raw components: {num_cc}, kept largest: 1)"
+    )
     return U
 
 

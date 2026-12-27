@@ -14,6 +14,7 @@
 
 typedef struct RouteRecord {
     int from_id;
+    char label[24];
     EvacResult astar;
     int dijkstra_nodes;
     EvacResult unsafe_dijk;
@@ -99,16 +100,26 @@ static void print_full_json(const Graph *g,
         printf("%s\n    {\n", (i == 0) ? "" : ",");
         printf("      \"from\": ");
         json_print_str(g->nodes[r->from_id].name);
+        printf(",\n      \"from_id\": %d,\n", r->from_id);
+        printf("      \"label\": ");
+        json_print_str(r->label);
+        printf(",\n      \"to_id\": %d,\n", r->astar.shelter_id);
+        printf("      \"to\": ");
+        json_print_str(g->nodes[r->astar.shelter_id].name);
         printf(",\n      \"to_shelter\": ");
         json_print_str(g->nodes[r->astar.shelter_id].name);
-        printf(",\n      \"path\": [");
+        printf(",\n      \"is_shelter\": %s,\n",
+               g->nodes[r->astar.shelter_id].is_shelter ? "true" : "false");
+        printf("      \"found\": true,\n");
+        printf("      \"path\": [");
         for (int j = 0; j < r->astar.path_len; j++) {
             if (j > 0) {
                 printf(", ");
             }
             json_print_str(g->nodes[r->astar.path[j]].name);
         }
-        printf("],\n      \"time_min\": %.2f,\n", r->astar.total_time);
+        printf("],\n      \"distance_m\": %.1f,\n      \"time_min\": %.2f,\n",
+               r->astar.total_distance_m, r->astar.total_time);
         if (r->astar.min_slack < INF_TIME * 0.5) {
             printf("      \"slack_min\": %.2f,\n", r->astar.min_slack);
         } else {
@@ -175,9 +186,23 @@ static HashTable *build_zone_table(const Graph *g)
     return ht;
 }
 
+static int paths_equal(const EvacResult *a, const EvacResult *b)
+{
+    if (!a->found || !b->found || a->path_len != b->path_len) {
+        return 0;
+    }
+    for (int k = 0; k < a->path_len; k++) {
+        if (a->path[k] != b->path[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int run_pipeline(Graph *g,
                         const int *flood_sources, int n_flood,
                         const int *evac_zones, int n_evac,
+                        int dest_id,
                         double time_offset,
                         long long t_start_us)
 {
@@ -213,7 +238,7 @@ static int run_pipeline(Graph *g,
         maxpq_push(&pq, id, g->nodes[id].risk);
     }
 
-    RouteRecord *routes = calloc((size_t)(n_evac > 0 ? n_evac : 1),
+    RouteRecord *routes = calloc((size_t)(n_evac > 0 ? n_evac * 2 : 1),
                                  sizeof(RouteRecord));
     int *airlift_ids = malloc((size_t)(n_evac > 0 ? n_evac : 1) * sizeof(int));
     if (!routes || !airlift_ids) {
@@ -230,32 +255,28 @@ static int run_pipeline(Graph *g,
 
     while (!maxpq_empty(&pq)) {
         int zone_id = maxpq_pop_max(&pq, NULL);
-        EvacResult astar_res = run_astar(g, zone_id, flood_time);
-        EvacResult dijk_res = run_dijkstra(g, zone_id, flood_time);
+        EvacResult astar_res = run_astar_to(g, zone_id, dest_id, flood_time,
+                                            NULL, 0, 1.0);
+        EvacResult dijk_res = run_dijkstra_to(g, zone_id, dest_id, flood_time);
         EvacResult unsafe_res = (n_flood > 0)
-                                    ? run_dijkstra(g, zone_id, NULL)
-                                    : (EvacResult){0, -1, NULL, 0, 0.0, INF_TIME, 0};
+                                    ? run_dijkstra_to(g, zone_id, dest_id, NULL)
+                                    : (EvacResult){0, -1, NULL, 0, 0.0, 0.0, INF_TIME, 0};
 
         if (astar_res.found) {
+            /* Compute Alternate route using 2.25x cost penalty on interior edges of Route 1 */
+            EvacResult alt_res = run_astar_to(g, zone_id, dest_id, flood_time,
+                                              astar_res.path, astar_res.path_len,
+                                              2.25);
+            int has_alt = alt_res.found && !paths_equal(&astar_res, &alt_res);
+
             add_convoy_load(g, &astar_res, CONVOY_LOAD);
             routes[n_routes].from_id = zone_id;
+            snprintf(routes[n_routes].label, sizeof(routes[n_routes].label), "Safest");
             routes[n_routes].astar = astar_res;
             routes[n_routes].dijkstra_nodes = dijk_res.nodes_visited;
 
             /* Check if plain shortest path differs from safe path */
-            int differs = 0;
-            if (unsafe_res.found) {
-                if (unsafe_res.path_len != astar_res.path_len) {
-                    differs = 1;
-                } else {
-                    for (int k = 0; k < unsafe_res.path_len; k++) {
-                        if (unsafe_res.path[k] != astar_res.path[k]) {
-                            differs = 1;
-                            break;
-                        }
-                    }
-                }
-            }
+            int differs = unsafe_res.found && !paths_equal(&unsafe_res, &astar_res);
 
             if (differs) {
                 double min_ft = INF_TIME;
@@ -269,10 +290,22 @@ static int run_pipeline(Graph *g,
                 routes[n_routes].unsafe_flood_min = min_ft;
             } else {
                 evac_result_free(&unsafe_res);
-                routes[n_routes].unsafe_dijk = (EvacResult){0, -1, NULL, 0, 0.0, INF_TIME, 0};
+                routes[n_routes].unsafe_dijk = (EvacResult){0, -1, NULL, 0, 0.0, 0.0, INF_TIME, 0};
                 routes[n_routes].unsafe_flood_min = INF_TIME;
             }
             n_routes++;
+
+            if (has_alt) {
+                routes[n_routes].from_id = zone_id;
+                snprintf(routes[n_routes].label, sizeof(routes[n_routes].label), "Alternate");
+                routes[n_routes].astar = alt_res;
+                routes[n_routes].dijkstra_nodes = dijk_res.nodes_visited;
+                routes[n_routes].unsafe_dijk = (EvacResult){0, -1, NULL, 0, 0.0, 0.0, INF_TIME, 0};
+                routes[n_routes].unsafe_flood_min = INF_TIME;
+                n_routes++;
+            } else {
+                evac_result_free(&alt_res);
+            }
         } else {
             evac_result_free(&astar_res);
             evac_result_free(&unsafe_res);
@@ -298,12 +331,59 @@ static int run_pipeline(Graph *g,
     return 0;
 }
 
+static int contains_id(const int *arr, int count, int id)
+{
+    for (int i = 0; i < count; i++) {
+        if (arr[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void mark_edge_blocked(Graph *g, int bu, int bv)
+{
+    if (bu >= 0 && bu < g->n && bv >= 0 && bv < g->n) {
+        for (Edge *e = g->adj[bu]; e; e = e->next) {
+            if (e->to == bv) e->blocked = 1;
+        }
+        for (Edge *e = g->adj[bv]; e; e = e->next) {
+            if (e->to == bu) e->blocked = 1;
+        }
+    }
+}
+
 static int mode_bridges(const char *map_path)
 {
     Graph *g = graph_load(map_path);
     if (!g) {
         print_error_json("Failed to load map file");
         return 1;
+    }
+
+    char line[256];
+    char cmd[32];
+    while (fgets(line, sizeof(line), stdin)) {
+        if (sscanf(line, "%31s", cmd) != 1) {
+            continue;
+        }
+        if (strcmp(cmd, "END") == 0) {
+            break;
+        } else if (strcmp(cmd, "BLOCK") == 0) {
+            int bu = -1, bv = -1;
+            if (sscanf(line, "%*31s %d %d", &bu, &bv) != 2) {
+                print_error_json("Malformed BLOCK line");
+                graph_free(g);
+                return 1;
+            }
+            mark_edge_blocked(g, bu, bv);
+        } else {
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Unknown command in --bridges mode: %s", cmd);
+            print_error_json(msg);
+            graph_free(g);
+            return 1;
+        }
     }
 
     long long t0 = now_us();
@@ -345,6 +425,7 @@ static int mode_scenario(const char *map_path)
 
     int n_flood = 0;
     int n_evac = 0;
+    int dest_id = -1;
     double time_offset = 0.0;
 
     char line[256];
@@ -369,7 +450,7 @@ static int mode_scenario(const char *map_path)
                 print_error_json(msg);
                 goto err;
             }
-            if (n_flood < g->n) {
+            if (n_flood < g->n && !contains_id(flood_sources, n_flood, id)) {
                 flood_sources[n_flood++] = id;
             }
         } else if (strcmp(cmd, "EVAC") == 0) {
@@ -384,9 +465,22 @@ static int mode_scenario(const char *map_path)
                 print_error_json(msg);
                 goto err;
             }
-            if (n_evac < g->n) {
+            if (n_evac < g->n && !contains_id(evac_zones, n_evac, id)) {
                 evac_zones[n_evac++] = id;
             }
+        } else if (strcmp(cmd, "DEST") == 0) {
+            if (sscanf(line, "%*31s %63s", arg) != 1) {
+                print_error_json("Malformed DEST line");
+                goto err;
+            }
+            int id = ht_lookup(ht, arg);
+            if (id < 0) {
+                char msg[128];
+                snprintf(msg, sizeof(msg), "Unknown DEST zone: %s", arg);
+                print_error_json(msg);
+                goto err;
+            }
+            dest_id = id;
         } else if (strcmp(cmd, "TIME") == 0) {
             double t = 0.0;
             if (sscanf(line, "%*31s %lf", &t) != 1) {
@@ -400,14 +494,7 @@ static int mode_scenario(const char *map_path)
                 print_error_json("Malformed BLOCK line");
                 goto err;
             }
-            if (bu >= 0 && bu < g->n && bv >= 0 && bv < g->n) {
-                for (Edge *e = g->adj[bu]; e; e = e->next) {
-                    if (e->to == bv) e->blocked = 1;
-                }
-                for (Edge *e = g->adj[bv]; e; e = e->next) {
-                    if (e->to == bu) e->blocked = 1;
-                }
-            }
+            mark_edge_blocked(g, bu, bv);
         } else {
             char msg[128];
             snprintf(msg, sizeof(msg), "Unknown scenario command: %s", cmd);
@@ -418,7 +505,7 @@ static int mode_scenario(const char *map_path)
 
     long long t0 = now_us();
     int rc = run_pipeline(g, flood_sources, n_flood, evac_zones, n_evac,
-                          time_offset, t0);
+                          dest_id, time_offset, t0);
 
     free(flood_sources);
     free(evac_zones);

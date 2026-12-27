@@ -19,17 +19,38 @@ export default defineConfig({
         theme_color: '#0b1020',
         background_color: '#0b1020',
         display: 'standalone',
+        icons: [
+          {
+            src: '/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+          {
+            src: '/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+        ],
       },
       workbox: {
-        cacheId: 'evacmaps-v2',
+        cacheId: 'evacmaps-v3',
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,ico,png,svg,json}'],
-        globIgnores: ['**/index.html'],
-        navigateFallback: null,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'evac-shell-cache-v3',
+              expiration: { maxEntries: 5, maxAgeSeconds: 7 * 24 * 60 * 60 },
+              networkTimeoutSeconds: 3,
+            },
+          },
           {
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
             handler: 'CacheFirst',
@@ -53,10 +74,12 @@ export default defineConfig({
   ],
   server: {
     proxy: {
+      '/health': { target: 'http://localhost:8000', changeOrigin: true },
       '/map': { target: 'http://localhost:8000', changeOrigin: true },
       '/bridges': { target: 'http://localhost:8000', changeOrigin: true },
       '/plan': { target: 'http://localhost:8000', changeOrigin: true },
       '/report': { target: 'http://localhost:8000', changeOrigin: true },
+      '/reset': { target: 'http://localhost:8000', changeOrigin: true },
     },
   },
 })
