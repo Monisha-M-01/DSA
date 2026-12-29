@@ -10,7 +10,6 @@ export default function Toolbar() {
     switchToSimulatedGps,
     triggerBridges,
     triggerEvacuateMe,
-    runExamDemo,
     selectPreset,
     handleReset,
     nextHour,
@@ -447,20 +446,7 @@ export default function Toolbar() {
           </button>
 
           {isCommand && (
-            <div className="flex items-center justify-between gap-1.5">
-              <button
-                type="button"
-                title="Load the predefined Bengaluru examiner presentation scenario (7th Cross Road floods, node_1091 origin)"
-                onClick={runExamDemo}
-                disabled={state.loading || state.resetting || state.mapLoading}
-                className={`min-h-[32px] flex-1 rounded-md border px-2.5 text-[11px] font-semibold transition disabled:opacity-50 ${
-                  isDark
-                    ? 'border-amber-500/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                    : 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                }`}
-              >
-                {state.loading ? 'Loading Demo…' : 'Guided Demo'}
-              </button>
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 title="Clear flood sources, reports, blocked roads, and timeline"

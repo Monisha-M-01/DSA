@@ -4,10 +4,10 @@
 #include <float.h>
 #include "graph.h"
 
-#define FLOOD_BASE_SPEED 20.0  /* m/min on flat ground */
+#define FLOOD_BASE_SPEED 11.5  /* m/min (~690 m/hr realistic urban backwater pooling) */
 #define SLOPE_K          4.0   /* how strongly slope changes speed */
-#define MIN_MULT         0.2   /* uphill floods crawl, never fully stop */
-#define MAX_MULT         3.0   /* downhill floods rush, but capped */
+#define MIN_MULT         0.2   /* uphill backwater slows down */
+#define MAX_MULT         2.0   /* downhill floods rush, capped realistically */
 #define INF_TIME         DBL_MAX
 
 /* Compute the minute at which the flood hazard reaches each node v.

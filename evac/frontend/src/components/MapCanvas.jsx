@@ -382,6 +382,7 @@ function RoadNetworkLayer({
   floodTimes,
   timeMinute,
   bridgeMap,
+  tooltipBridgeMap,
   reports,
   blockedEdges,
   reportMode,
@@ -396,6 +397,7 @@ function RoadNetworkLayer({
     floodTimes,
     timeMinute,
     bridgeMap,
+    tooltipBridgeMap,
     reports,
     blockedEdges,
     reportMode,
@@ -408,6 +410,7 @@ function RoadNetworkLayer({
       floodTimes,
       timeMinute,
       bridgeMap,
+      tooltipBridgeMap,
       reports,
       blockedEdges,
       reportMode,
@@ -415,12 +418,12 @@ function RoadNetworkLayer({
       onReportRoad,
       zoom,
     };
-  }, [floodTimes, timeMinute, bridgeMap, reports, blockedEdges, reportMode, isTouch, onReportRoad, zoom]);
+  }, [floodTimes, timeMinute, bridgeMap, tooltipBridgeMap, reports, blockedEdges, reportMode, isTouch, onReportRoad, zoom]);
 
   // Helper to compute current status & tooltip content on demand (hover/click only)
   const getRoadStatusInfo = useCallback((rd) => {
     const lv = liveRef.current;
-    const bridge = lv.bridgeMap[rd.bKey];
+    const bridge = lv.tooltipBridgeMap?.[rd.bKey] || lv.bridgeMap[rd.bKey];
     const repCount = lv.reports?.[rd.bKey] || 0;
     const observedFlooded = lv.blockedEdges?.[rd.bKey] !== undefined;
 
@@ -776,8 +779,8 @@ function EffectsOverlay({ indexedRoads, zoneById, zoneByName, roadPolyMap, route
 
       // 2. Flood Source Markers now use subtle expanding water-blue ripple halos (no blocky red label)
 
-      // 2b. Gold Weak-Link Bridges: ONE numbered badge (rank + "cuts off N")
-      if (st.layers.bridges) {
+      // 2b. Gold Weak-Link Bridges: hidden on normal map (only shown inside Guided Demo if active)
+      if (st.demo.active && st.layers.bridges) {
         for (let bIdx = 0; bIdx < st.bridges.length; bIdx++) {
           const b = st.bridges[bIdx];
           const poly = roadPolyMap[`${b.u}-${b.v}`] || roadPolyMap[`${b.v}-${b.u}`];
@@ -858,7 +861,7 @@ function EffectsOverlay({ indexedRoads, zoneById, zoneByName, roadPolyMap, route
         if (!z.lat || !z.lng) continue;
         if (z.is_shelter && st.layers.shelters) {
           const pt = map.latLngToContainerPoint([z.lat, z.lng]);
-          drawPill('SAFE SHELTER', pt.x, pt.y - 22, 'rgba(6, 78, 59, 0.92)', '#dcfce7', '#16a34a', true);
+          drawPill('SAFE SHELTER', pt.x, pt.y - 22, 'rgba(6, 78, 59, 0.92)', '#dcfce7', '#16a34a', false);
         }
 
         if (airliftSet && airliftSet.has(z.name)) {
@@ -1929,6 +1932,7 @@ export default function MapCanvas() {
           }
           timeMinute={state.time}
           bridgeMap={state.demo.active && state.layers.bridges ? bridgeMap : {}}
+          tooltipBridgeMap={bridgeMap}
           reports={state.reports}
           blockedEdges={state.blockedEdges}
           reportMode={state.reportMode}

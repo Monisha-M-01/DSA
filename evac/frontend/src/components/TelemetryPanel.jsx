@@ -832,9 +832,9 @@ export default function TelemetryPanel({ isMobileSheet = false }) {
                     <code>t = 0</code> from selected flood-source nodes.
                   </div>
                   <div>
-                    <strong>Speed &amp; Slope:</strong> Base speed <code>20.0 m/min</code> on flat ground,
-                    adjusted by <code>mult = 1 − 4.0 × (Δelev / length_m)</code>, clamped to{' '}
-                    <code>[0.2, 3.0]</code> (downhill faster, uphill slower).
+                    <strong>Speed &amp; Slope:</strong> Base speed <code>11.5 m/min</code> (~690 m/hr
+                    urban pooling), adjusted by <code>mult = 1 − 4.0 × (Δelev / length_m)</code>,
+                    clamped to <code>[0.2, 2.0]</code> (downhill faster, uphill slower).
                   </div>
                   <div>
                     <strong>Presets:</strong> Light / Heavy / Extreme seed <strong>1 / 3 / 6</strong>{' '}

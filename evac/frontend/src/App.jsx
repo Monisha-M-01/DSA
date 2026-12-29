@@ -3,7 +3,6 @@ import { createContext, useCallback, useContext, useEffect, useReducer, useRef, 
 import { checkHealth, fetchBridges, fetchMap, reportFloodedRoad, resetReports, runEvacPlan, runPointToPointRoute, clearPlanCache } from './api';
 import { clearPendingReports, enqueueReport, getPendingReports, removePendingReport } from './offlineQueue';
 import GlobalHeader from './components/GlobalHeader';
-import GuidedDemoPanel from './components/GuidedDemoPanel';
 import MapCanvas from './components/MapCanvas';
 import SectionNav from './components/SectionNav';
 import TelemetryPanel from './components/TelemetryPanel';
@@ -613,6 +612,16 @@ export default function App() {
         if (data._fromCache) {
           dispatch({ type: 'SET_ONLINE', online: false });
         }
+        // Silently load Tarjan bridge metadata for road hover tooltips (no visual markers)
+        fetchBridges()
+          .then((bData) =>
+            dispatch({
+              type: 'SET_BRIDGES',
+              bridges: bData.bridges || [],
+              execTimeUs: bData.exec_time_us,
+            })
+          )
+          .catch(() => {});
       })
       .catch((err) => {
         dispatch({ type: 'SET_MAP_ERROR', error: err.message });
@@ -1619,7 +1628,6 @@ export default function App() {
           </div>
         )}
 
-        <GuidedDemoPanel />
         <Timeline />
         <Toasts />
       </div>
